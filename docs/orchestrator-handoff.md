@@ -17,7 +17,7 @@ Carried over from Combpatible; add new ones here in the PR that fixes them.
 - **Migration numbers collide or merge out of order.** Reserve each session's `V<n>` in its brief, and keep the
   higher-numbered PR's auto-merge off until the lower one has merged.
 - **API files go stale after merging `main`.** A branch that touches the API reruns
-  `.\gradlew.bat test -Dopenapi.update=true` and `npm.cmd run api:types` in `web/`.
+  `.\gradlew.bat test "-Dopenapi.update=true"` (quoted in PowerShell) and `npm.cmd run api:types` in `web/`.
 - **Local backend tests pass with Docker off.** Testcontainers tests are skipped, not failed. Check Docker is running.
 - **A passing build isn't a working screen.** For UI work, open the page in a browser and use it.
 - **Modules talk through public services only.** `ModularityTest` fails otherwise.
@@ -60,4 +60,18 @@ chapter and COAAA (Zach sends it); hosting runbook and first deploy.
 
 ## Where things are
 
-Docs only so far: [brief.md](brief.md), [architecture.md](architecture.md).
+Phase 0 scaffold (the code started as a trimmed copy of Combpatible's; nothing is shared with it).
+
+- **Docs:** [brief.md](brief.md), [architecture.md](architecture.md), [local-dev.md](local-dev.md) (run, test, API
+  types), [hosting.md](hosting.md) (plan only: own Hetzner server, Auth0 tenant and R2 backup bucket).
+- **Backend** `backend/app/src/main/java/com/dementiahelper/`: `identity` (ADMIN with MFA, REVIEWER; `/api/me`),
+  `notify` (outbox plus Resend, no templates yet), shared `api` (errors, OpenAPI) and `persistence`, and empty `directory`, `ingest`,
+  `review` and `tracking` for phase 1.
+- **Schema** `backend/app/src/main/resources/db/migration`: `V1` platform tables, `V2__directory_domain.sql` the whole
+  phase 1 schema (PostGIS). **The next free migration is V3.**
+- **Tests:** `ModularityTest`, `OpenApiSpecTest` (writes `web/openapi.json`), `DeployConfigTest` (Caddyfile, compose
+  and Dockerfile hardening), Testcontainers on `postgis/postgis:18-3.6`.
+- **Web** `web/src/`: the PWA shell, `HelpBar` (911, 988, 800-272-3900) on every page, `TextSize`, a lazy `AdminApp`
+  with Auth0 sign-in, `api.gen.ts` from `npm.cmd run api:types`.
+- **Deploy** `deploy/`: `compose.prod.yml`, `Caddyfile`, `.env.example`, `deploy.sh`, `prod-check.sh`, `backup/`.
+- **CI** `.github/`: `ci.yml` (required checks `backend` and `web`), `images.yml` (GHCR), `dependabot.yml`.

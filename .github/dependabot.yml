@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: { interval: weekly }
+    groups:
+      spring: { patterns: ["org.springframework*"] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  # The base images: Temurin, Caddy, Node, and PostGIS for the backup runner.
+  - package-ecosystem: docker
+    directories: [/backend, /web, /deploy/backup]
+    schedule: { interval: weekly }
+  # PostGIS in deploy/compose.prod.yml and the local docker-compose.yml.
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule: { interval: weekly }

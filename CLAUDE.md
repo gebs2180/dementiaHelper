@@ -42,7 +42,7 @@ and [docs/architecture.md](docs/architecture.md) before code.
 
 - Backend: `cd backend && .\gradlew.bat test`. Web: `cd web && npm.cmd test && npm.cmd run lint && npm.cmd run build`.
   Docker must be running or the Testcontainers tests are skipped.
-- API changes: `.\gradlew.bat test -Dopenapi.update=true`, then `npm.cmd run api:types` in `web/`. CI checks both.
+- API changes: `.\gradlew.bat test "-Dopenapi.update=true"` (quoted, or PowerShell splits it), then `npm.cmd run api:types` in `web/`. CI checks both.
 - Schema: Flyway migrations in `backend/app/src/main/resources/db/migration`. Never edit a merged one; add `V<n>`.
 - Modules talk through public services only; `ModularityTest` enforces it.
 

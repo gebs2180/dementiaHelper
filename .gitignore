@@ -1,0 +1,25 @@
+# Gradle / Java
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node
+node_modules/
+dist/
+
+# Claude Code
+.claude/worktrees/
+.claude/settings.local.json
+
+# Local env
+.env
+.env.*
+!.env.example
+*.local
