@@ -23,7 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers(disabledWithoutDocker = true)
 class SecurityConfigTest {
 
-    private static final String ROLES = "https://dementiahelper.app/roles";
+    private static final String ROLES = "https://trailmarkcare.org/roles";
 
     @Autowired
     private MockMvc mvc;

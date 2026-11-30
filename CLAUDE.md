@@ -2,7 +2,9 @@
 
 Product name: **Trailmark Care** (repo and working name dementiaHelper). Internal identifiers are `dementiahelper`
 (package `com.dementiahelper`, Gradle, database, containers, GHCR images, `dementiahelper.*` config keys,
-`DEMENTIAHELPER_*` variables) and stay that way; don't rename them to `trailmark`.
+`DEMENTIAHELPER_*` variables) and stay that way; don't rename them to `trailmark`. The one exception is the Auth0
+names, which use `trailmarkcare.org` (Zach, 2026-11-30): API identifier `https://api.trailmarkcare.org`, claims
+`https://trailmarkcare.org/roles` and `/mfa`.
 
 Helps people living with dementia and their families find support groups, helplines, clinical trials, providers and
 family-care services in one app. Columbus, Ohio first. Read [docs/brief.md](docs/brief.md) before product decisions
