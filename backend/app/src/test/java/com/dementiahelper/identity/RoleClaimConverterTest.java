@@ -10,8 +10,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 class RoleClaimConverterTest {
 
-    private static final String CLAIM = "https://dementiahelper.app/roles";
-    private static final String MFA_CLAIM = "https://dementiahelper.app/mfa";
+    private static final String CLAIM = "https://trailmarkcare.org/roles";
+    private static final String MFA_CLAIM = "https://trailmarkcare.org/mfa";
 
     private static Jwt jwt(List<String> roles, List<String> amr) {
         Jwt.Builder builder = Jwt.withTokenValue("t").header("alg", "RS256").subject("s")

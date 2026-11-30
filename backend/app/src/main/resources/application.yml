@@ -40,9 +40,9 @@ dementiahelper:
   default-market: columbus-oh
   security:
     # Custom claim the provider adds to access tokens with the user's roles (ADMIN, REVIEWER).
-    roles-claim: https://dementiahelper.app/roles
+    roles-claim: https://trailmarkcare.org/roles
     # Custom claim set to true by the provider's post-login Action when the login used MFA.
-    mfa-claim: https://dementiahelper.app/mfa
+    mfa-claim: https://trailmarkcare.org/mfa
     # ADMIN requires an MFA login (amr contains "mfa", or the MFA claim is true). REVIEWER doesn't.
     require-admin-mfa: true
   notify:

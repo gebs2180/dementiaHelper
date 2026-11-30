@@ -59,13 +59,13 @@ Without it `backup.sh` refuses to run; there is no unencrypted fallback.
 
 A new tenant for dementiaHelper (not a sibling project's), with a development tenant for local work:
 
-1. **API**: identifier `https://api.dementiahelper.app` (a name; it doesn't have to resolve), offline access on.
+1. **API**: identifier `https://api.trailmarkcare.org` (a name; it doesn't have to resolve), offline access on.
 2. **SPA**: callback, logout and web origins `http://localhost:5173` (dev) or `https://<site address>` (prod);
    refresh-token rotation on; authorized on the API.
 3. **Roles** `ADMIN` and `REVIEWER`. No families sign in, so there is no sign-up flow: disable sign-ups and add admin and
    reviewer users by hand.
-4. **Post-login Action** that adds the user's roles to the access token as `https://dementiahelper.app/roles`, and
-   `https://dementiahelper.app/mfa: true` when the login used MFA. In the prod tenant, require MFA for ADMIN.
+4. **Post-login Action** that adds the user's roles to the access token as `https://trailmarkcare.org/roles`, and
+   `https://trailmarkcare.org/mfa: true` when the login used MFA. In the prod tenant, require MFA for ADMIN.
 5. The backend gets the issuer and audience from `.env`. The web image gets the domain, SPA client ID and audience
    from the **repository variables** `AUTH0_DOMAIN`, `AUTH0_SPA_CLIENT_ID` and `AUTH0_AUDIENCE` (GitHub → Settings →
    Secrets and variables → Actions → Variables). They aren't secrets: the browser sees them.

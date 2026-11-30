@@ -15,8 +15,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
  */
 @ConfigurationProperties("dementiahelper.security")
 public record SecurityProperties(
-        @DefaultValue("https://dementiahelper.app/roles") String rolesClaim,
-        @DefaultValue("https://dementiahelper.app/mfa") String mfaClaim,
+        @DefaultValue("https://trailmarkcare.org/roles") String rolesClaim,
+        @DefaultValue("https://trailmarkcare.org/mfa") String mfaClaim,
         @DefaultValue("true") boolean requireAdminMfa) {
 
     /** True when {@code amr} contains {@code mfa} or the custom MFA claim is true. */
