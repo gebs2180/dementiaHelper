@@ -61,6 +61,11 @@ class FreshnessSweepTest {
         return r.id();
     }
 
+    private static ResourceInput organization(String name, ResourceType type) {
+        return TestListings.place(type, name, "care_consultation", List.of(DementiaType.ALL), List.of(Format.PHONE),
+                null, null, null, null, null);
+    }
+
     private ResourceStatus statusOf(UUID id) {
         return directory.get(id).status();
     }
@@ -70,7 +75,8 @@ class FreshnessSweepTest {
         assertThat(sweep.windows()).containsExactly(
                 java.util.Map.entry(ResourceType.SUPPORT_GROUP, Duration.ofDays(90)),
                 java.util.Map.entry(ResourceType.HELPLINE, Duration.ofDays(180)),
-                java.util.Map.entry(ResourceType.PROGRAM, Duration.ofDays(180)));
+                java.util.Map.entry(ResourceType.PROGRAM, Duration.ofDays(180)),
+                java.util.Map.entry(ResourceType.ORGANIZATION, Duration.ofDays(365)));
     }
 
     @Test
@@ -79,17 +85,21 @@ class FreshnessSweepTest {
         UUID recentGroup = verifiedDaysAgo(TestListings.supportGroup("Test Support Group recent", "columbus-oh"), 89);
         UUID oldHelpline = verifiedDaysAgo(TestListings.helpline("Test Helpline old"), 181);
         UUID recentHelpline = verifiedDaysAgo(TestListings.helpline("Test Helpline recent"), 179);
-        UUID oldOrganization = verifiedDaysAgo(TestListings.place(ResourceType.ORGANIZATION, "Test Organization old",
-                "care_consultation", List.of(DementiaType.ALL), List.of(Format.PHONE), null, null, null, null, null), 400);
+        UUID oldOrganization = verifiedDaysAgo(organization("Test Organization old", ResourceType.ORGANIZATION), 366);
+        UUID recentOrganization = verifiedDaysAgo(organization("Test Organization recent", ResourceType.ORGANIZATION), 364);
+        UUID oldProvider = verifiedDaysAgo(organization("Test Provider old", ResourceType.PROVIDER), 2000);
         long versionBefore = directory.get(oldGroup).version();
 
-        assertThat(sweep.sweep(now)).isGreaterThanOrEqualTo(2);
+        assertThat(sweep.sweep(now)).isGreaterThanOrEqualTo(3);
 
         assertThat(statusOf(oldGroup)).isEqualTo(ResourceStatus.STALE);
         assertThat(statusOf(recentGroup)).isEqualTo(ResourceStatus.LIVE);
         assertThat(statusOf(oldHelpline)).isEqualTo(ResourceStatus.STALE);
         assertThat(statusOf(recentHelpline)).isEqualTo(ResourceStatus.LIVE);
-        assertThat(statusOf(oldOrganization)).isEqualTo(ResourceStatus.LIVE);
+        assertThat(statusOf(oldOrganization)).isEqualTo(ResourceStatus.STALE);
+        assertThat(statusOf(recentOrganization)).isEqualTo(ResourceStatus.LIVE);
+        // Providers, facilities and trials have no timer: official syncs own their freshness.
+        assertThat(statusOf(oldProvider)).isEqualTo(ResourceStatus.LIVE);
         // Going stale doesn't count as an edit: an open edit form still saves.
         assertThat(directory.get(oldGroup).version()).isEqualTo(versionBefore);
     }
