@@ -1,0 +1,173 @@
+package com.dementiahelper.directory;
+
+import com.dementiahelper.api.ApiException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Public search: live and stale listings only, by need, dementia type, format and place. A place-bound listing
+ * belongs to a market and, optionally, a county; national phone and online listings have no market and always come
+ * back in their own list. The place searched from (a ZIP code or the browser's location) is used for this one query:
+ * it is never stored or logged.
+ */
+@Component
+class Search {
+
+    enum Error { UNKNOWN_POSTAL_CODE, INVALID }
+
+    static final double METERS_PER_MILE = 1609.344;
+    static final double DEFAULT_RADIUS_MILES = 25;
+    static final double MAX_RADIUS_MILES = 100;
+    static final int DEFAULT_LIMIT = 50;
+    static final int MAX_LIMIT = 100;
+
+    /**
+     * @param category     a category code
+     * @param dementiaType listings for this type, and general ones (ALL)
+     * @param postalCode   a five-digit ZIP code to measure distance from
+     * @param latitude     with longitude, a place to measure distance from instead of a ZIP code
+     * @param radiusMiles  how far from the place to look; default 25, at most 100
+     * @param market       the market to search; the pilot market by default
+     */
+    record Query(String category, DementiaType dementiaType, ResourceType type, Format format, String postalCode,
+                 String county, Double latitude, Double longitude, Double radiusMiles, String market, Integer limit) {
+    }
+
+    /**
+     * @param local    listings in the market: nearest first when searching from a place, otherwise by name. Ones
+     *                 with no location (a local phone program, say) come last
+     * @param national phone and online listings for anyone, by name
+     */
+    record Result(List<Listing> local, List<Listing> national) {
+    }
+
+    private record Origin(double latitude, double longitude) {
+    }
+
+    private final JdbcClient jdbc;
+    private final Directory directory;
+    private final String defaultMarket;
+
+    Search(JdbcClient jdbc, Directory directory, @Value("${dementiahelper.default-market}") String defaultMarket) {
+        this.jdbc = jdbc;
+        this.directory = directory;
+        this.defaultMarket = defaultMarket;
+    }
+
+    @Transactional(readOnly = true)
+    Result search(Query q) {
+        Map<String, String> labels = directory.categoryLabels();
+        if (q.category() != null && !labels.containsKey(q.category())) {
+            throw invalid("There is no category called " + q.category());
+        }
+        Origin origin = origin(q);
+        double radius = q.radiusMiles() == null ? DEFAULT_RADIUS_MILES : q.radiusMiles();
+        if (!(radius > 0 && radius <= MAX_RADIUS_MILES)) {
+            throw invalid("radiusMiles must be more than 0 and at most " + (int) MAX_RADIUS_MILES);
+        }
+        int limit = q.limit() == null ? DEFAULT_LIMIT : q.limit();
+        if (limit < 1 || limit > MAX_LIMIT) {
+            throw invalid("limit must be between 1 and " + MAX_LIMIT);
+        }
+
+        List<String> where = new ArrayList<>(List.of("r.status in ('LIVE', 'STALE')"));
+        Map<String, Object> params = new LinkedHashMap<>();
+        if (q.category() != null) {
+            where.add("exists (select 1 from resource_category rc where rc.resource_id = r.id and rc.category = :category)");
+            params.put("category", q.category());
+        }
+        if (q.dementiaType() != null && q.dementiaType() != DementiaType.ALL) {
+            // General resources show for every type (CLAUDE.md, decisions).
+            where.add("r.dementia_types && cast(:dementiaTypes as text[])");
+            params.put("dementiaTypes", new String[] {DementiaType.ALL.name(), q.dementiaType().name()});
+        }
+        if (q.type() != null) {
+            where.add("r.type = :type");
+            params.put("type", q.type().name());
+        }
+        if (q.format() != null) {
+            where.add(":format = any (r.formats)");
+            params.put("format", q.format().name());
+        }
+
+        List<String> nationalWhere = new ArrayList<>(where);
+        nationalWhere.add("r.market is null");
+        List<Listing> national = jdbc.sql(ResourceRows.SELECT + " where " + String.join(" and ", nationalWhere)
+                        + " order by lower(r.name), r.id limit :limit")
+                .params(params).param("limit", MAX_LIMIT)
+                .query((rs, n) -> ResourceRows.listing(ResourceRows.view(rs), labels, null)).list();
+
+        List<String> localWhere = new ArrayList<>(where);
+        Map<String, Object> localParams = new LinkedHashMap<>(params);
+        localWhere.add("r.market = :market");
+        localParams.put("market", q.market() == null || q.market().isBlank() ? defaultMarket : q.market().trim());
+        if (q.county() != null && !q.county().isBlank()) {
+            localWhere.add("lower(r.county) = lower(:county)");
+            localParams.put("county", q.county().trim());
+        }
+        String select = ResourceRows.SELECT;
+        String order = "lower(r.name), r.id";
+        if (origin != null) {
+            String point = "ST_SetSRID(ST_MakePoint(:originLongitude, :originLatitude), 4326)::geography";
+            select = select.replaceFirst("select ", "select ST_Distance(r.location, " + point + ") / " + METERS_PER_MILE
+                    + " as distance_miles, ");
+            localWhere.add("(r.location is null or ST_DWithin(r.location, " + point + ", :meters))");
+            localParams.put("originLatitude", origin.latitude());
+            localParams.put("originLongitude", origin.longitude());
+            localParams.put("meters", radius * METERS_PER_MILE);
+            order = "distance_miles nulls last, lower(r.name), r.id";
+        }
+        boolean withDistance = origin != null;
+        List<Listing> local = jdbc.sql(select + " where " + String.join(" and ", localWhere) + " order by " + order
+                        + " limit :limit")
+                .params(localParams).param("limit", limit)
+                .query((rs, n) -> {
+                    Double miles = null;
+                    if (withDistance) {
+                        double d = rs.getDouble("distance_miles");
+                        miles = rs.wasNull() ? null : Math.round(d * 10) / 10.0;
+                    }
+                    return ResourceRows.listing(ResourceRows.view(rs), labels, miles);
+                }).list();
+        return new Result(local, national);
+    }
+
+    private Origin origin(Query q) {
+        boolean hasPostal = q.postalCode() != null && !q.postalCode().isBlank();
+        boolean hasPoint = q.latitude() != null || q.longitude() != null;
+        if (hasPostal && hasPoint) {
+            throw invalid("Search from a ZIP code or a location, not both");
+        }
+        if (hasPoint) {
+            if (q.latitude() == null || q.longitude() == null
+                    || Math.abs(q.latitude()) > 90 || Math.abs(q.longitude()) > 180) {
+                throw invalid("latitude and longitude go together: latitude -90 to 90, longitude -180 to 180");
+            }
+            return new Origin(q.latitude(), q.longitude());
+        }
+        if (!hasPostal) {
+            return null;
+        }
+        String zip = q.postalCode().trim();
+        if (!zip.matches("^[0-9]{5}$")) {
+            throw invalid("A ZIP code is five digits");
+        }
+        return jdbc.sql("select ST_Y(location::geometry) as latitude, ST_X(location::geometry) as longitude from postal_code where code = :code")
+                .param("code", zip)
+                .query((rs, n) -> new Origin(rs.getDouble("latitude"), rs.getDouble("longitude")))
+                .optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, Error.UNKNOWN_POSTAL_CODE,
+                        "We don't know that ZIP code yet. Try searching by county instead."));
+    }
+
+    private static ApiException invalid(String message) {
+        return new ApiException(HttpStatus.BAD_REQUEST, Error.INVALID, message);
+    }
+}

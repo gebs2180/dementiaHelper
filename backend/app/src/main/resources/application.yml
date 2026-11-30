@@ -53,6 +53,20 @@ dementiahelper:
       api-key: ${RESEND_API_KEY:}
       from: dementiaHelper <notify@example.com>
       app-url: http://localhost:5173
+  review:
+    # How long a listing stays live after it was last verified before the nightly sweep marks it stale. Defaults to
+    # confirm with Zach (CLAUDE.md): ask before changing. Other types are never swept.
+    freshness:
+      support-groups: 90d
+      helplines: 180d
+      programs: 180d
+      sweep-enabled: true
+      sweep-cron: "0 30 3 * * *"
+    # Anonymous "Report a problem" limits, counted in memory per instance.
+    reports:
+      per-client: 5
+      total: 200
+      window: 1h
 
 management:
   endpoints:

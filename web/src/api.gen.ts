@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/admin/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateResource"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/resources/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retireResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -20,16 +68,406 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/resources/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportProblem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProposals"];
+        put?: never;
+        post: operations["propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/proposals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/proposals/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/proposals/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewResource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/resources/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminResourceControllerRetireRequest: {
+            /** Format: int64 */
+            version: number;
+        };
+        AdminResourceControllerUpdateRequest: {
+            resource: components["schemas"]["ResourceInput"];
+            verified: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        Category: {
+            code: string;
+            label: string;
+        };
+        Listing: {
+            addressLine: string;
+            categories: components["schemas"]["Category"][];
+            city: string;
+            county: string;
+            dementiaTypes: ("ALL" | "ALZHEIMERS" | "LEWY_BODY" | "FTD" | "VASCULAR" | "MIXED" | "OTHER")[];
+            disclosure: string;
+            /** Format: double */
+            distanceMiles: number;
+            email: string;
+            formats: ("IN_PERSON" | "PHONE" | "ONLINE")[];
+            hours: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastVerifiedAt: string;
+            location: components["schemas"]["ResourceInputPoint"];
+            market: string;
+            mayBeOutOfDate: boolean;
+            name: string;
+            /** @enum {string} */
+            ownership: "NONPROFIT" | "GOVERNMENT" | "FOR_PROFIT";
+            phone: string;
+            postalCode: string;
+            region: string;
+            source: components["schemas"]["ListingSource"];
+            summary: string;
+            /** @enum {string} */
+            type: "ORGANIZATION" | "SUPPORT_GROUP" | "HELPLINE" | "PROGRAM" | "PROVIDER" | "FACILITY" | "TRIAL";
+            website: string;
+        };
+        ListingSource: {
+            code: string;
+            name: string;
+            recordUrl: string;
+        };
         MeControllerMe: {
             claimedRoles: string[];
             issuer: string;
             mfa: boolean;
             roles: string[];
             subject: string;
+        };
+        ProblemReportControllerReportRequest: {
+            details: string;
+            /** @enum {string} */
+            reason: "WRONG_PHONE" | "WRONG_ADDRESS" | "WRONG_HOURS" | "CLOSED" | "OTHER";
+        };
+        ProblemReportControllerResolveRequest: {
+            note: string;
+            /** @enum {string} */
+            status: "OPEN" | "CONFIRMED" | "DISMISSED";
+        };
+        ProblemReportsReport: {
+            /** Format: date-time */
+            createdAt: string;
+            details: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            reason: "WRONG_PHONE" | "WRONG_ADDRESS" | "WRONG_HOURS" | "CLOSED" | "OTHER";
+            resolutionNote: string;
+            /** Format: date-time */
+            resolvedAt: string;
+            /** Format: uuid */
+            resolvedBy: string;
+            /** Format: uuid */
+            resourceId: string;
+            resourceName: string;
+            /** @enum {string} */
+            status: "OPEN" | "CONFIRMED" | "DISMISSED";
+        };
+        ProposalControllerApproveRequest: {
+            note: string;
+            /** Format: int64 */
+            resourceVersion: number;
+        };
+        ProposalControllerProposeRequest: {
+            /** @enum {string} */
+            kind: "CREATE" | "UPDATE" | "RETIRE";
+            note: string;
+            resource: components["schemas"]["ResourceInput"];
+            /** Format: uuid */
+            resourceId: string;
+        };
+        ProposalControllerRejectRequest: {
+            note: string;
+        };
+        ProposedChangesProposal: {
+            /** Format: int64 */
+            baseVersion: number;
+            /** Format: date-time */
+            createdAt: string;
+            extractedBy: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "CREATE" | "UPDATE" | "RETIRE";
+            proposalNote: string;
+            proposed: components["schemas"]["ResourceInput"];
+            /** Format: uuid */
+            proposedBy: string;
+            /** Format: uuid */
+            resourceId: string;
+            reviewNote: string;
+            /** Format: date-time */
+            reviewedAt: string;
+            /** Format: uuid */
+            reviewedBy: string;
+            source: string;
+            sourceId: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+        };
+        ProposedChangesReview: {
+            changedFields: string[];
+            current: components["schemas"]["ResourceView"];
+            listingChangedSinceProposed: boolean;
+            proposal: components["schemas"]["ProposedChangesProposal"];
+        };
+        ResourceInput: {
+            addressLine: string;
+            categories: string[];
+            city: string;
+            county: string;
+            dementiaTypes: ("ALL" | "ALZHEIMERS" | "LEWY_BODY" | "FTD" | "VASCULAR" | "MIXED" | "OTHER")[];
+            disclosure: string;
+            /** Format: email */
+            email: string;
+            formats: ("IN_PERSON" | "PHONE" | "ONLINE")[];
+            hours: string;
+            location: components["schemas"]["ResourceInputPoint"];
+            market: string;
+            name: string;
+            /** @enum {string} */
+            ownership: "NONPROFIT" | "GOVERNMENT" | "FOR_PROFIT";
+            phone: string;
+            postalCode: string;
+            region: string;
+            sourceUrl: string;
+            summary: string;
+            /** @enum {string} */
+            type: "ORGANIZATION" | "SUPPORT_GROUP" | "HELPLINE" | "PROGRAM" | "PROVIDER" | "FACILITY" | "TRIAL";
+            website: string;
+        };
+        ResourceInputPoint: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        ResourceView: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastVerifiedAt: string;
+            /** Format: uuid */
+            lastVerifiedBy: string;
+            resource: components["schemas"]["ResourceInput"];
+            source: string;
+            sourceId: string;
+            sourceName: string;
+            /** @enum {string} */
+            status: "DRAFT" | "LIVE" | "STALE" | "RETIRED";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        SearchResult: {
+            local: components["schemas"]["Listing"][];
+            national: components["schemas"]["Listing"][];
         };
     };
     responses: never;
@@ -40,6 +478,82 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    createResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"];
+                };
+            };
+        };
+    };
+    updateResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminResourceControllerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"];
+                };
+            };
+        };
+    };
+    retireResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminResourceControllerRetireRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -56,6 +570,342 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeControllerMe"];
+                };
+            };
+        };
+    };
+    categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: {
+                category?: string;
+                dementiaType?: "ALL" | "ALZHEIMERS" | "LEWY_BODY" | "FTD" | "VASCULAR" | "MIXED" | "OTHER";
+                type?: "ORGANIZATION" | "SUPPORT_GROUP" | "HELPLINE" | "PROGRAM" | "PROVIDER" | "FACILITY" | "TRIAL";
+                format?: "IN_PERSON" | "PHONE" | "ONLINE";
+                postalCode?: string;
+                county?: string;
+                latitude?: number;
+                longitude?: number;
+                radiusMiles?: number;
+                market?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResult"];
+                };
+            };
+        };
+    };
+    listing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Listing"];
+                };
+            };
+        };
+    };
+    reportProblem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProblemReportControllerReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listProposals: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposedChangesReview"][];
+                };
+            };
+        };
+    };
+    propose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalControllerProposeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposedChangesReview"];
+                };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposedChangesReview"];
+                };
+            };
+        };
+    };
+    approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalControllerApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposedChangesReview"];
+                };
+            };
+        };
+    };
+    reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalControllerRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposedChangesReview"];
+                };
+            };
+        };
+    };
+    listReports: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "CONFIRMED" | "DISMISSED";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProblemReportsReport"][];
+                };
+            };
+        };
+    };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProblemReportControllerResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProblemReportsReport"];
+                };
+            };
+        };
+    };
+    reviewResources: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "LIVE" | "STALE" | "RETIRED";
+                name?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"][];
+                };
+            };
+        };
+    };
+    reviewResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"];
+                };
+            };
+        };
+    };
+    verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceView"];
                 };
             };
         };
