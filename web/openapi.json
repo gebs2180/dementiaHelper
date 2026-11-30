@@ -1,0 +1,60 @@
+{
+  "components" : {
+    "schemas" : {
+      "MeControllerMe" : {
+        "properties" : {
+          "claimedRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "issuer" : {
+            "type" : "string"
+          },
+          "mfa" : {
+            "type" : "boolean"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "claimedRoles", "issuer", "mfa", "roles", "subject" ]
+      }
+    }
+  },
+  "info" : {
+    "title" : "dementiaHelper API",
+    "version" : "1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeControllerMe"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      }
+    }
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}
