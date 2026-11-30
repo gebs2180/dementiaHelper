@@ -18,7 +18,7 @@ dependencies {
     implementation("io.sentry:sentry-logback:8.64.0")
     // The API's OpenAPI description, which the web app's types are generated from (docs/local-dev.md). The
     // endpoint is off in the running app; OpenApiSpecTest writes web/openapi.json from it.
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 
