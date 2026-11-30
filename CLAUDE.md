@@ -31,6 +31,10 @@ and [docs/architecture.md](docs/architecture.md) before code.
 - Product name and domain.
 - Freshness windows: support groups 90 days, helplines and programs 180 days (`dementiahelper.review.freshness.*`).
 - LLM for crawler extraction (phase 2): Claude via the Anthropic API.
+- **Listing policy for for-profit providers** (home care franchises, placement advisors): list them, labeled
+  for-profit and not endorsed, with placement services disclosing who pays them? Proposed, not decided.
+- Whether to offer the app to the clinic whose handout seeded the list, as a QR code on the handout. Zach's call, and
+  his to raise.
 - Whether to contact LBDA, AFTD, the Alzheimer's Association Central Ohio chapter and COAAA about data sharing before
   or after the pilot launches. Zach sends any outreach himself.
 

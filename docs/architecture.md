@@ -18,7 +18,7 @@ A modular monolith; `ModularityTest` enforces that modules talk through public s
 |---|---|---|
 | `identity` | admin and reviewer users, roles (ADMIN with MFA, REVIEWER) | Combpatible, cut down (no orgs, invites or terms) |
 | `notify` | email outbox, Resend | Combpatible |
-| `directory` | `resource` (org, support group, helpline, program, provider, facility, trial), dementia-type and category tags, format (in person / phone / online), location, contact, `source`, `last_verified_at`, status DRAFT → LIVE → STALE → RETIRED; the public search API | New |
+| `directory` | `resource` (org, support group, helpline, program, provider, facility, trial), dementia-type tags, category tags as a lookup table (not an enum; see below), format (in person / phone / online), location, contact, `source`, `last_verified_at`, status DRAFT → LIVE → STALE → RETIRED; the public search API | New |
 | `ingest` | source adapters (ClinicalTrials.gov, NPI Registry, CMS Provider Data, later the crawler), sync runs, and **proposed changes** written into the review queue | New |
 | `review` | the review queue (diff of a proposed change against the live record, approve / edit / reject), freshness sweeps, user problem reports | New |
 | `tracking` | anonymous outbound-tap counts (Call, Directions, Website) per resource; no user identifiers | Combpatible's pattern |
@@ -27,6 +27,18 @@ A modular monolith; `ModularityTest` enforces that modules talk through public s
 Dependencies: ingest → directory, review; review → directory; tracking → directory. Nothing depends on `guide`.
 
 `storage` (photos) is not needed and is not copied.
+
+## Categories
+
+Categories follow the questions families ask (see the clinician handout in
+[research/seed-central-ohio.md](research/seed-central-ohio.md)), and the list will grow, so they live in a lookup table
+seeded by migration, not a Java enum or a Postgres enum. Starting set: helpline, support group, care consultation,
+home care, adult day, placement advice, residential care (assisted living, memory care, nursing home), hospice,
+respite, legal, insurance and Medicare, benefits and waivers, veterans, caregiver education, disease education,
+clinical trial, specialist. A resource can have several.
+
+Each resource also records **ownership** (nonprofit, government, for-profit) so for-profit listings can be labeled,
+and placement services can disclose who pays them.
 
 ## Data rules
 
@@ -50,6 +62,7 @@ Dependencies: ingest → directory, review; review → directory; tracking → d
 | ClinicalTrials.gov API v2 | Recruiting dementia studies (conditions: Lewy body, Parkinson disease dementia, FTD, PPA, PSP, CBS, vascular, Alzheimer, MCI) with sites | REST, JSON, no key | Nightly |
 | CMS NPI Registry API | Clinicians by taxonomy (neurology, behavioral neurology, geriatric medicine, geriatric psychiatry, neuropsychology) near Columbus | REST, no key, 200 results per call | Weekly |
 | CMS Provider Data Catalog | Nursing homes (with star ratings), home health, hospice | Dataset downloads / API | Monthly |
+| Clinician handout | About 40 Central Ohio and national resources ([research/seed-central-ohio.md](research/seed-central-ohio.md)) | Verified one by one, then a seed file | Once, then each record's freshness window |
 | Hand-curated | Helplines (LBDA Lewy Line, AFTD HelpLine, Alzheimer's Association 24/7, AFA, Dementia Society, Eldercare Locator), Columbus groups, COAAA programs, LBDA Research Centers of Excellence, AFTD medical centers | Admin entry, seed file | Re-verified on freshness window |
 | Crawler + LLM extraction | LBDA and AFTD group listings, chapter calendars | Scheduled fetch, Claude extracts records, diff against live, proposed changes to review | Weekly (phase 2) |
 

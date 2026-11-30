@@ -44,6 +44,8 @@ locally, `ModularityTest` passes, branch protection on `main`.
 3. Web: the family-facing app (home with help-now bar, browse by need, search by ZIP, listing pages, trials in plain
    language) and admin screens. Design direction first, as a prototype Zach picks from.
 4. Seed data research (no code): the verified Columbus and national list with sources, as a seed file for review.
+   Start from [research/seed-central-ohio.md](research/seed-central-ohio.md) (a clinician's handout, all unverified),
+   then add support groups, LBDA/AFTD centers and helplines.
 
 Order: 1 and 4 first; then 2 and 3.
 
