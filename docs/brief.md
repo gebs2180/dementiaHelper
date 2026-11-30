@@ -20,9 +20,24 @@ A free, installable web app (PWA) where a family member, or a person in the earl
 3. **Clinical trials**: from ClinicalTrials.gov, filtered by dementia type and distance, in plain language.
 4. **Providers near you**: dementia-savvy specialists (neurology, geriatrics, neuropsychology, LBDA/AFTD centers),
    plus home health, adult day, memory care, nursing homes and hospice from CMS data.
-5. **Family care**: respite, caregiver programs, legal and financial planning, Eldercare Locator and Area Agency on
-   Aging services.
+5. **Family care**: care consultations (COAAA, the Alzheimer's Association chapter), home care agencies, adult day
+   programs, placement advice for assisted living and nursing homes, respite grants, legal help (power of attorney),
+   Medicare counseling (OSHIIP), state waiver programs, VA benefits, and caregiver education.
 6. **Where to start**: a short, rules-based "what should I do next?" guide by diagnosis and stage (later phase).
+
+## What clinics hand out today
+
+A Central Ohio memory-care clinician's patient handout (2026-11-30, in
+[research/seed-central-ohio.md](research/seed-central-ohio.md)) is the real "competitor": a static list of about 40
+phone numbers and links, organized by the questions families ask. "Would you like to talk to someone about home care?"
+"Do you need help finding a nursing home?" "Do you need a power of attorney?" "Do you have Medicare questions?" Three
+lessons:
+
+- **Organize by the family's question, not by resource type.** The app's home screen should read like that FAQ.
+- **Most of what families need first is practical, not medical:** home care, adult day, placement, legal and
+  insurance. Trials and specialists matter, but they come later.
+- **The handout can't stay current, and nobody owns updating it.** An app the clinic can point to ("scan this QR
+  code") is the version that stays verified.
 
 ## Who it's for
 
@@ -31,7 +46,8 @@ early stage. Designed for tired, stressed people on phones: large type, plain la
 
 ## Pilot scope (Zach, 2026-11-30)
 
-- **Market: Columbus, Ohio** (Franklin and surrounding counties). Online and phone resources are listed nationally.
+- **Market: Columbus, Ohio**: Franklin and the eight surrounding counties COAAA serves (the handout already reaches
+  Delaware, Licking, Fairfield and Pickaway). Online and phone resources are listed nationally.
 - **Depth: Lewy body dementia (incl. Parkinson's disease dementia) and FTD (bvFTD, PPA, PSP, CBS)**, on top of an
   all-types base (general helplines, Alzheimer's resources, Eldercare Locator, caregiver programs) that everyone sees.
 - **No sign-in for families.** We store nothing about a user's diagnosis or health. An optional saved list works
