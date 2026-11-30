@@ -36,6 +36,27 @@
         },
         "required" : [ "code", "label" ]
       },
+      "IngestAdminControllerSourceStatus" : {
+        "properties" : {
+          "activeRun" : {
+            "$ref" : "#/components/schemas/SyncRunsRun"
+          },
+          "cron" : {
+            "type" : "string"
+          },
+          "lastRun" : {
+            "$ref" : "#/components/schemas/SyncRunsRun"
+          },
+          "maxAge" : {
+            "format" : "duration",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "activeRun", "cron", "lastRun", "maxAge", "source" ]
+      },
       "Listing" : {
         "properties" : {
           "addressLine" : {
@@ -554,6 +575,65 @@
           }
         },
         "required" : [ "local", "national" ]
+      },
+      "SyncRunsRun" : {
+        "properties" : {
+          "created" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "error" : {
+            "type" : "string"
+          },
+          "fetched" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "markedStale" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "proposed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "queuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "skipped" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "QUEUED", "RUNNING", "SUCCEEDED", "FAILED" ],
+            "type" : "string"
+          },
+          "unchanged" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "updated" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "created", "error", "fetched", "finishedAt", "id", "markedStale", "proposed", "queuedAt", "skipped", "source", "startedAt", "status", "unchanged", "updated" ]
       }
     }
   },
@@ -563,6 +643,91 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/ingest/runs" : {
+      "get" : {
+        "operationId" : "listRuns",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "source",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SyncRunsRun"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ingest-admin-controller" ]
+      }
+    },
+    "/api/admin/ingest/sources" : {
+      "get" : {
+        "operationId" : "sources",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/IngestAdminControllerSourceStatus"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ingest-admin-controller" ]
+      }
+    },
+    "/api/admin/ingest/sources/{source}/runs" : {
+      "post" : {
+        "operationId" : "queueRun",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "source",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncRunsRun"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "ingest-admin-controller" ]
+      }
+    },
     "/api/admin/resources" : {
       "post" : {
         "operationId" : "createResource",

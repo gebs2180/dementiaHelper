@@ -69,7 +69,9 @@ Phase 0 scaffold (the code started as a trimmed copy of Combpatible's; nothing i
   `review` and `tracking` for phase 1.
 - **Schema** `backend/app/src/main/resources/db/migration`: `V1` platform tables, `V2__directory_domain.sql` the whole
   phase 1 schema (PostGIS), `V3__categories_ownership_county.sql` the `category` lookup table (seeded) with the
-  `resource_category` join, `ownership`, `disclosure` and `county` on resource. **The next free migration is V4.**
+  `resource_category` join, `ownership`, `disclosure` and `county` on resource. `V6__ingest_sources.sql` the API
+  sources and sync counts, `V7__ohio_postal_codes.sql` Ohio ZIP points (Census 2024 Gazetteer, 2020 ZCTAs). **The next free
+  migration is V8.**
 - **Tests:** `ModularityTest`, `OpenApiSpecTest` (writes `web/openapi.json`), `DeployConfigTest` (Caddyfile, compose
   and Dockerfile hardening), Testcontainers on `postgis/postgis:18-3.6`.
 - **Web** `web/src/`: the PWA shell, `HelpBar` (911, 988, 800-272-3900) on every page, `TextSize`, a lazy `AdminApp`

@@ -1,0 +1,24 @@
+{
+  "nursingHome": {
+    "cms_certification_number_ccn": "369999", "provider_name": "TEST CLINIC NURSING AND REHAB CENTER",
+    "provider_address": "1 TEST STREET", "citytown": "COLUMBUS", "state": "OH", "zip_code": "43215",
+    "telephone_number": "6145550100", "countyparish": "Franklin", "ownership_type": "For profit - Corporation",
+    "latitude": "39.96", "longitude": "-83.0"
+  },
+  "homeHealth": {
+    "cms_certification_number_ccn": "369998", "provider_name": "TEST CLINIC HOME HEALTH, LLC",
+    "address": "2 TEST STREET", "citytown": "COLUMBUS", "state": "OH", "zip_code": "43215",
+    "telephone_number": "6145550101", "type_of_ownership": "NON-PROFIT"
+  },
+  "hospice": {
+    "cms_certification_number_ccn": "361999", "facility_name": "TEST CLINIC HOSPICE OF OHIO",
+    "address_line_1": "3 TEST STREET", "address_line_2": "-", "citytown": "COLUMBUS", "state": "OH",
+    "zip_code": "43215", "countyparish": "FRANKLIN", "telephone_number": "(614) 555-0102",
+    "ownership_type": "Government"
+  },
+  "outsidePilot": {
+    "cms_certification_number_ccn": "361998", "facility_name": "TEST CLINIC FAR HOSPICE",
+    "address_line_1": "4 TEST STREET", "citytown": "CLEVELAND", "state": "OH",
+    "zip_code": "44101", "countyparish": "CUYAHOGA", "telephone_number": "216-555-0100"
+  }
+}

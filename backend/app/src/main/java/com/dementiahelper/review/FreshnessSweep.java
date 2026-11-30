@@ -13,7 +13,8 @@ import org.springframework.stereotype.Component;
 /**
  * Marks live listings past their freshness window as stale (docs/architecture.md, "Freshness"): still shown, with a
  * "may be out of date" note, and in the re-verify queue ({@code GET /api/review/resources?status=STALE}). Re-verifying
- * a listing makes it live again.
+ * a listing makes it live again. Listings from official APIs follow their source's sync instead (stale when its last
+ * sync failed or it is past the source's max age): see {@code ingest.SyncWorker}.
  */
 @Component
 class FreshnessSweep {

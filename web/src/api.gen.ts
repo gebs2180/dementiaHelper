@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/admin/ingest/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ingest/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ingest/sources/{source}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["queueRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/resources": {
         parameters: {
             query?: never;
@@ -294,6 +342,14 @@ export interface components {
             code: string;
             label: string;
         };
+        IngestAdminControllerSourceStatus: {
+            activeRun: components["schemas"]["SyncRunsRun"];
+            cron: string;
+            lastRun: components["schemas"]["SyncRunsRun"];
+            /** Format: duration */
+            maxAge: string;
+            source: string;
+        };
         Listing: {
             addressLine: string;
             categories: components["schemas"]["Category"][];
@@ -469,6 +525,34 @@ export interface components {
             local: components["schemas"]["Listing"][];
             national: components["schemas"]["Listing"][];
         };
+        SyncRunsRun: {
+            /** Format: int32 */
+            created: number;
+            error: string;
+            /** Format: int32 */
+            fetched: number;
+            /** Format: date-time */
+            finishedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            markedStale: number;
+            /** Format: int32 */
+            proposed: number;
+            /** Format: date-time */
+            queuedAt: string;
+            /** Format: int32 */
+            skipped: number;
+            source: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            updated: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -478,6 +562,71 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listRuns: {
+        parameters: {
+            query?: {
+                source?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncRunsRun"][];
+                };
+            };
+        };
+    };
+    sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngestAdminControllerSourceStatus"][];
+                };
+            };
+        };
+    };
+    queueRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncRunsRun"];
+                };
+            };
+        };
+    };
     createResource: {
         parameters: {
             query?: never;
