@@ -1,7 +1,7 @@
 # Brief: one place to find dementia help
 
-Working name: **dementiaHelper** (product name to decide). Internal identifiers use `dementiahelper` and keep it even
-if the product is renamed (the Combpatible rename taught us that).
+Product name: **Trailmark Care** (Zach, 2026-11-30); the repo and working name stay dementiaHelper. Internal
+identifiers use `dementiahelper` and keep it (the Combpatible rename taught us that).
 
 ## The problem
 
