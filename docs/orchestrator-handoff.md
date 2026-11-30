@@ -63,7 +63,7 @@ chapter and COAAA (Zach sends it); hosting runbook and first deploy.
 Phase 0 scaffold (the code started as a trimmed copy of Combpatible's; nothing is shared with it).
 
 - **Docs:** [brief.md](brief.md), [architecture.md](architecture.md), [local-dev.md](local-dev.md) (run, test, API
-  types), [hosting.md](hosting.md) (plan only: own Hetzner server, Auth0 tenant and R2 backup bucket).
+  types), [auth.md](auth.md) (Auth0 tenant setup), [hosting.md](hosting.md) (plan only: own Hetzner server, Auth0 tenant and R2 backup bucket).
 - **Backend** `backend/app/src/main/java/com/dementiahelper/`: `identity` (ADMIN with MFA, REVIEWER; `/api/me`),
   `notify` (outbox plus Resend, no templates yet), shared `api` (errors, OpenAPI) and `persistence`, and empty `directory`, `ingest`,
   `review` and `tracking` for phase 1.
