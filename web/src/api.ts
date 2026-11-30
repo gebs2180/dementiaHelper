@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export const UNREACHABLE = "Couldn't reach dementiaHelper. Check your connection and try again."
+export const UNREACHABLE = "Couldn't reach Trailmark Care. Check your connection and try again."
 
 /**
  * A fetch that never reached the server (offline, blocked, dropped) rejects with the browser's own

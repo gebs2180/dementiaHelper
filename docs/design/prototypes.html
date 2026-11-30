@@ -1,0 +1,414 @@
+<title>Trailmark Care Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*
+ * Three design directions for Trailmark Care, home -> need -> listing. System fonts only: the real app loads no
+ * third-party fonts. All listings are obviously fake sample data (555 numbers, "Test ..." names).
+ * A = "The handout": the clinician's FAQ, made tappable. Calm teal, one column of questions.
+ * B = "Trail markers": warm, brand-forward, needs grouped by where the family is on the path.
+ * C = "Near me first": search by ZIP up front, dense list with distances, utilitarian navy.
+ */
+:root {
+  --sw-bg: #20242a; --sw-fg: #ffffff; --sw-on: #ffd166;
+  /* A */
+  --a-bg: #f6f9f9; --a-surface: #ffffff; --a-fg: #14272b; --a-muted: #44595d; --a-accent: #0d5c63; --a-accent-fg: #ffffff;
+  --a-line: #c9d8da; --a-help: #8a1c1c; --a-help-fg: #ffffff; --a-chip: #e3f0f1;
+  /* B */
+  --b-bg: #fbf8f2; --b-surface: #ffffff; --b-fg: #23261d; --b-muted: #545847; --b-accent: #2f5d3a; --b-accent-fg: #ffffff;
+  --b-mark: #b8621b; --b-line: #ddd6c6; --b-help: #23261d; --b-help-fg: #ffffff; --b-chip: #eef2e6;
+  /* C */
+  --c-bg: #ffffff; --c-surface: #f3f5f9; --c-fg: #0f1a2e; --c-muted: #46526a; --c-accent: #1b3f8f; --c-accent-fg: #ffffff;
+  --c-line: #cdd3df; --c-help: #a3171f; --c-help-fg: #ffffff; --c-chip: #e6ecf7;
+  --focus: #f2a900;
+  background: var(--a-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --a-bg: #0f1a1c; --a-surface: #17262a; --a-fg: #e8f1f2; --a-muted: #a9bec1; --a-accent: #7fd1d8; --a-accent-fg: #062a2e;
+    --a-line: #2c4246; --a-help: #b3302f; --a-help-fg: #ffffff; --a-chip: #1d3337;
+    --b-bg: #191b15; --b-surface: #22251d; --b-fg: #efeadf; --b-muted: #bdb7a6; --b-accent: #9cc9a4; --b-accent-fg: #14261a;
+    --b-mark: #e39a5a; --b-line: #3a3d31; --b-help: #efeadf; --b-help-fg: #191b15; --b-chip: #2a3024;
+    --c-bg: #0d1322; --c-surface: #172036; --c-fg: #e9eef8; --c-muted: #aab5cc; --c-accent: #9db8ff; --c-accent-fg: #0b1430;
+    --c-line: #2b3753; --c-help: #c2323a; --c-help-fg: #ffffff; --c-chip: #1e2a47;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --a-bg: #0f1a1c; --a-surface: #17262a; --a-fg: #e8f1f2; --a-muted: #a9bec1; --a-accent: #7fd1d8; --a-accent-fg: #062a2e;
+  --a-line: #2c4246; --a-help: #b3302f; --a-help-fg: #ffffff; --a-chip: #1d3337;
+  --b-bg: #191b15; --b-surface: #22251d; --b-fg: #efeadf; --b-muted: #bdb7a6; --b-accent: #9cc9a4; --b-accent-fg: #14261a;
+  --b-mark: #e39a5a; --b-line: #3a3d31; --b-help: #efeadf; --b-help-fg: #191b15; --b-chip: #2a3024;
+  --c-bg: #0d1322; --c-surface: #172036; --c-fg: #e9eef8; --c-muted: #aab5cc; --c-accent: #9db8ff; --c-accent-fg: #0b1430;
+  --c-line: #2b3753; --c-help: #c2323a; --c-help-fg: #ffffff; --c-chip: #1e2a47;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.125rem; line-height: 1.55; padding-bottom: 5rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+a { color: var(--accent); }
+button, input, textarea, select { font: inherit; }
+.wrap { max-width: 42rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sample { font-size: 0.85rem; color: var(--muted); }
+
+body.dir-a { --bg: var(--a-bg); --surface: var(--a-surface); --fg: var(--a-fg); --muted: var(--a-muted); --accent: var(--a-accent);
+  --accent-fg: var(--a-accent-fg); --line: var(--a-line); --help: var(--a-help); --help-fg: var(--a-help-fg); --chip: var(--a-chip); }
+body.dir-b { --bg: var(--b-bg); --surface: var(--b-surface); --fg: var(--b-fg); --muted: var(--b-muted); --accent: var(--b-accent);
+  --accent-fg: var(--b-accent-fg); --line: var(--b-line); --help: var(--b-help); --help-fg: var(--b-help-fg); --chip: var(--b-chip);
+  padding-bottom: 9rem; }
+body.dir-c { --bg: var(--c-bg); --surface: var(--c-surface); --fg: var(--c-fg); --muted: var(--c-muted); --accent: var(--c-accent);
+  --accent-fg: var(--c-accent-fg); --line: var(--c-line); --help: var(--c-help); --help-fg: var(--c-help-fg); --chip: var(--c-chip);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+
+/* Direction switcher: prototype chrome, not part of any design */
+.switcher { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--sw-bg); color: var(--sw-fg);
+  padding: 0.4rem max(12px, env(safe-area-inset-right, 0px)) calc(0.4rem + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  display: flex; gap: 0.4rem; align-items: center; justify-content: center; flex-wrap: wrap; font: 600 0.85rem/1.2 system-ui, sans-serif; }
+.switcher { flex-wrap: nowrap; font-size: 13px; }
+.switcher span { opacity: 0.8; }
+.switcher a { color: var(--sw-fg); text-decoration: none; padding: 0.6rem 0.7rem; border-radius: 999px; border: 1px solid #5a606a; white-space: nowrap; }
+@media (max-width: 26rem) { .switcher span { display: none; } }
+.switcher a[aria-current="true"] { background: var(--sw-on); color: #20242a; border-color: var(--sw-on); }
+
+/* Shared bits */
+.btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem; padding: 0.6rem 1.1rem;
+  border-radius: 0.6rem; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+  font-weight: 650; text-decoration: none; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.textsize { display: flex; gap: 0.25rem; }
+.textsize button { min-width: 3rem; min-height: 3rem; border: 2px solid var(--accent); background: var(--surface); color: var(--accent);
+  border-radius: 0.5rem; font-weight: 700; cursor: pointer; line-height: 1; }
+.textsize button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.textsize button:nth-child(2) { font-size: 1.2em; }
+.textsize button:nth-child(3) { font-size: 1.4em; }
+.back { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; }
+.facts { display: grid; gap: 0.9rem; margin: 1.25rem 0; }
+.facts dt { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.facts dd { margin: 0.1rem 0 0; }
+.report { margin-top: 1.5rem; }
+.report form { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+.report label { font-weight: 600; }
+.report select, .report textarea { width: 100%; min-height: 3rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: 0.5rem;
+  background: var(--surface); color: var(--fg); }
+.thanks { padding: 0.75rem 1rem; background: var(--chip); border-radius: 0.5rem; }
+.actions { display: grid; gap: 0.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 30rem) { .actions.stack { grid-template-columns: 1fr; } }
+
+/* ---------- A: The handout ---------- */
+.a-help { background: var(--help); }
+.a-help ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; list-style: none; margin: 0 auto; padding-block: 0.2rem; }
+.a-help a { display: inline-flex; min-height: 3rem; align-items: center; color: var(--help-fg); font-size: 1rem; }
+.a-help b { margin-left: 0.35rem; }
+.a-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line); }
+.a-brand { font-weight: 750; font-size: 1.25rem; color: var(--fg); text-decoration: none; display: flex; gap: 0.5rem; align-items: center; }
+.a-brand svg { color: var(--accent); }
+.a-h1 { font-size: 1.75rem; line-height: 1.25; margin: 1.5rem 0 0.5rem; text-wrap: balance; }
+.a-qs { list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: 0.6rem; }
+.a-qs a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.1rem; min-height: 4rem;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 0.75rem; color: var(--fg); text-decoration: none; font-weight: 600; }
+.a-qs a:hover { border-color: var(--accent); }
+.a-qs a::after { content: "›"; font-size: 1.75rem; color: var(--accent); line-height: 1; }
+.a-qs small { display: block; font-weight: 400; color: var(--muted); font-size: 0.95rem; }
+.a-zip { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+.a-zip input { flex: 1 1 8rem; min-height: 3.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 0.6rem;
+  background: var(--surface); color: var(--fg); }
+.a-card { padding: 1rem 1.1rem; background: var(--surface); border: 2px solid var(--line); border-radius: 0.75rem; display: grid; gap: 0.5rem; }
+.a-card h3 { margin: 0; font-size: 1.2rem; }
+.a-card h3 a { color: var(--fg); }
+.a-meta { color: var(--muted); font-size: 0.95rem; }
+.a-list { display: grid; gap: 0.75rem; list-style: none; padding: 0; margin: 1rem 0; }
+.a-verified { border-left: 4px solid var(--accent); padding: 0.6rem 0.9rem; background: var(--chip); border-radius: 0 0.5rem 0.5rem 0; }
+
+/* ---------- B: Trail markers ---------- */
+.b-serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.b-head { background: var(--accent); color: var(--accent-fg); padding-block: 1rem 1.5rem; }
+.b-head a { color: var(--accent-fg); }
+.b-topline { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.b-brand { display: flex; align-items: center; gap: 0.55rem; font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+.b-head .textsize button { border-color: var(--accent-fg); background: transparent; color: var(--accent-fg); }
+.b-head .textsize button[aria-pressed="true"] { background: var(--accent-fg); color: var(--accent); }
+.b-h1 { font-size: 2rem; line-height: 1.2; margin: 1.25rem 0 0.25rem; text-wrap: balance; font-weight: 600; }
+.b-stage { margin: 1.75rem 0 0.5rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.b-blaze { width: 0.7rem; height: 1.2rem; background: var(--b-mark); border-radius: 2px; flex: none; }
+.b-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+.b-grid a { display: block; height: 100%; padding: 1rem; min-height: 4.5rem; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 0.4rem; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+.b-grid a small { display: block; margin-top: 0.3rem; font-weight: 400; font-size: 0.95rem; color: var(--muted); }
+.b-grid a:hover { border-color: var(--accent); }
+.b-helpbar { position: fixed; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 15; background: var(--help); color: var(--help-fg);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.15); }
+.b-helpbar ul { list-style: none; margin: 0 auto; padding-block: 0.25rem; display: grid; grid-template-columns: auto 1fr 1fr 1.6fr; gap: 0.35rem; align-items: center; }
+.b-helpbar li:first-child { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding-right: 0.25rem; }
+.b-helpbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.25rem; color: var(--help-fg);
+  text-decoration: none; border: 1px solid color-mix(in srgb, var(--help-fg) 40%, transparent); border-radius: 0.4rem; line-height: 1.15; }
+.b-helpbar a b { font-size: 1.05rem; white-space: nowrap; }
+@media (max-width: 30rem) { .b-helpbar ul { grid-template-columns: 1fr 1fr 1.8fr; } .b-helpbar li:first-child { display: none; } }
+.b-helpbar a span { font-size: 0.75rem; }
+.b-card { border-top: 4px solid var(--b-mark); background: var(--surface); padding: 1rem; border-radius: 0 0 0.4rem 0.4rem;
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.b-card h3 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+.b-card h3 a { color: var(--fg); }
+.b-list { display: grid; gap: 0.9rem; list-style: none; padding: 0; margin: 1rem 0; }
+.b-stamp { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; }
+.b-stamp b { color: var(--fg); }
+.b-verified { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.9rem; border: 1px dashed var(--b-mark); border-radius: 0.4rem; margin: 1rem 0; }
+
+/* ---------- C: Near me first ---------- */
+.c-help { background: var(--help); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 12; }
+.c-help ul { list-style: none; margin: 0 auto; padding-block: 0.25rem; display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 0.3rem; }
+.c-help a { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; color: var(--help-fg);
+  text-decoration: none; font-size: 0.95rem; font-weight: 600; text-align: center; line-height: 1.15; }
+.c-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-block: 0.6rem; }
+.c-brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; display: flex; align-items: center; gap: 0.45rem; }
+.c-search { background: var(--surface); border-radius: 0.75rem; padding: 1rem; margin: 0.5rem 0 1rem; display: grid; gap: 0.6rem; }
+.c-search label { font-weight: 700; font-size: 1.2rem; }
+.c-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+.c-row input { min-height: 3.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 0.6rem; background: var(--c-bg); color: var(--fg); min-width: 0; }
+.c-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.5rem 0 1.25rem; }
+.c-chips a { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1rem; border-radius: 999px; background: var(--chip);
+  color: var(--fg); text-decoration: none; font-weight: 600; border: 2px solid transparent; }
+.c-chips a[aria-current="true"] { border-color: var(--accent); }
+.c-h2 { font-size: 1.15rem; margin: 1.25rem 0 0.4rem; }
+.c-rows { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.c-rows li { border-bottom: 1px solid var(--line); }
+.c-rows a.c-hit { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.85rem 0; color: var(--fg); text-decoration: none; min-height: 3.5rem; }
+.c-hit b { font-size: 1.1rem; }
+.c-dist { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.c-hit span { grid-column: 1 / -1; color: var(--muted); font-size: 0.95rem; }
+.c-actbar { position: sticky; bottom: 3.3rem; background: var(--bg); border-top: 1px solid var(--line); padding-block: 0.6rem; margin-top: 1rem; }
+.c-tag { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 0.3rem; background: var(--chip); color: var(--fg); }
+.c-verified { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; font-size: 0.95rem; padding: 0.75rem; background: var(--surface); border-radius: 0.5rem; }
+.c-verified dt { font-weight: 700; }
+.c-verified dd { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) { .btn, .a-qs a, .b-grid a { transition: border-color .15s, background .15s; } }
+</style>
+
+<div id="app"></div>
+<nav class="switcher" aria-label="Prototype direction">
+  <span>Direction:</span>
+  <a href="#a-home" data-dir="a">A · Handout</a>
+  <a href="#b-home" data-dir="b">B · Trail</a>
+  <a href="#c-home" data-dir="c">C · Near me</a>
+</nav>
+
+<script>
+// Obviously fake sample data. Real help lines (911, 988, Alzheimer's Association 800-272-3900) come from web/src/HelpBar.tsx.
+const HELP = [
+  { label: 'Emergency', short: 'Emergency', number: '911', tel: '911' },
+  { label: 'Crisis line', short: 'Crisis', number: '988', tel: '988' },
+  { label: "Alzheimer's Association 24/7 Helpline", short: '24/7 Helpline', number: '800-272-3900', tel: '+18002723900' },
+];
+const QUESTIONS = [
+  { code: 'home_care', q: 'Do you want to talk to someone about care at home?', hint: 'Care consultations and home care agencies', stage: 'now' },
+  { code: 'support_group', q: 'Would it help to talk with other families?', hint: 'Support groups near you, by phone and online', stage: 'now' },
+  { code: 'respite', q: 'Do you need a break?', hint: 'Adult day programs and respite care', stage: 'now' },
+  { code: 'placement_advice', q: 'Do you need help finding assisted living or a nursing home?', hint: 'Placement help, memory care, nursing homes', stage: 'ahead' },
+  { code: 'legal', q: 'Do you need a power of attorney or other legal help?', hint: 'Free legal advice for older adults', stage: 'ahead' },
+  { code: 'insurance_medicare', q: 'Do you have Medicare or insurance questions?', hint: 'Free counseling and benefit programs', stage: 'ahead' },
+  { code: 'disease_education', q: 'Do you want to learn more about the diagnosis?', hint: "Lewy body, FTD, Alzheimer's and more", stage: 'learn' },
+  { code: 'specialist', q: 'Are you looking for a dementia specialist?', hint: 'Neurology, geriatrics, memory clinics', stage: 'learn' },
+  { code: 'clinical_trial', q: 'Are you interested in research studies?', hint: 'Clinical trials, explained simply', stage: 'learn' },
+];
+const STAGES = { now: 'Help right now', ahead: 'Planning ahead', learn: 'Learning and research' };
+const LISTINGS = [
+  { id: 'l1', name: 'Test Home Care Consultation Program', what: 'A care specialist visits your home for free and helps you plan care.',
+    who: 'Families caring for someone 60 or older', area: 'Franklin County and nearby counties', cost: 'Free',
+    phone: '614-555-0142', addr: '100 Example Street, Columbus, OH 43215', web: 'example.org/test-care', miles: 2.4, hours: 'Mon–Fri, 8 am to 5 pm',
+    owner: 'Nonprofit', source: 'Sample Agency website', verified: 'Nov 12, 2026', mode: 'In person' },
+  { id: 'l2', name: 'Test Family Caregiver Support Group', what: 'Meet other families once a month to share tips and support.',
+    who: 'Anyone caring for someone with dementia', area: 'Columbus', cost: 'Free',
+    phone: '614-555-0188', addr: '200 Sample Avenue, Columbus, OH 43214', web: 'example.org/test-group', miles: 4.1, hours: '2nd Tuesday, 6:30 pm',
+    owner: 'Nonprofit', source: 'Phone call with organizer', verified: 'Oct 3, 2026', mode: 'In person' },
+  { id: 'l3', name: 'Test Home Helpers Agency', what: 'Paid aides help with bathing, meals and company at home.',
+    who: 'Adults who need help at home', area: 'Franklin and Delaware counties', cost: 'Paid by the hour; some insurance',
+    phone: '614-555-0117', addr: '300 Placeholder Road, Westerville, OH 43081', web: 'example.com/test-helpers', miles: 11.8, hours: 'Call 7 days a week',
+    owner: 'Privately owned company', source: 'Sample state license list', verified: 'Nov 20, 2026', mode: 'In person' },
+  { id: 'l4', name: 'Test National Caregiver Phone Line', what: 'Talk to a trained specialist by phone, any day.',
+    who: 'Anyone, anywhere in the U.S.', area: 'Nationwide, by phone', cost: 'Free',
+    phone: '800-555-0199', addr: null, web: 'example.org/test-line', miles: null, hours: 'Every day, 9 am to 9 pm',
+    owner: 'Nonprofit', source: 'Sample organization website', verified: 'Nov 1, 2026', mode: 'By phone' },
+];
+const LISTING = LISTINGS[0];
+const LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23 L11 14 L15 18 L22 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="6" r="3" fill="currentColor"/></svg>';
+
+let size = 0;
+const SIZES = ['100%', '125%', '150%'];
+function textSize() {
+  return '<div class="textsize" role="group" aria-label="Text size">' + ['A', 'A', 'A'].map((l, i) =>
+    `<button type="button" data-size="${i}" aria-pressed="${i === size}" aria-label="${['Normal', 'Large', 'Largest'][i]} text">${l}</button>`).join('') + '</div>';
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function report(prefix) {
+  return `<section class="report" aria-labelledby="${prefix}-rp">
+    <h2 id="${prefix}-rp" style="font-size:1.15rem;margin:0">Is something wrong here?</h2>
+    <p style="margin:0.25rem 0 0">Tell us if a phone number, address or detail is out of date.</p>
+    <button type="button" class="btn ghost" data-report style="margin-top:0.6rem">Report a problem</button>
+    <div data-report-area></div></section>`;
+}
+function reportForm() {
+  return `<form data-report-form>
+    <label for="rp-what">What is wrong?</label>
+    <select id="rp-what"><option>Phone number doesn't work</option><option>Address is wrong</option><option>It has closed</option><option>Something else</option></select>
+    <label for="rp-more">More details (optional)</label>
+    <textarea id="rp-more" rows="3"></textarea>
+    <p class="sample" style="margin:0">Please don't include health information. We don't ask for your name.</p>
+    <button class="btn" type="submit">Send report</button></form>`;
+}
+function phoneLink(l, cls = 'btn') { return `<a class="${cls}" href="tel:${l.phone.replace(/-/g, '')}">Call ${l.phone}</a>`; }
+
+/* ---------- A ---------- */
+function aChrome(body) {
+  return `<nav class="a-help" aria-label="Get help now"><ul class="wrap">${HELP.map(h => `<li><a href="tel:${h.tel}">${h.label}<b>${h.number}</b></a></li>`).join('')}</ul></nav>
+  <header class="wrap a-top"><a class="a-brand" href="#a-home">${LOGO}Trailmark Care</a>${textSize()}</header>
+  <main class="wrap" id="main">${body}</main>`;
+}
+function aHome() {
+  return aChrome(`<h1 class="a-h1">What do you need help with?</h1>
+  <p style="margin:0;color:var(--muted)">Free help for families living with dementia in Central Ohio, and by phone anywhere. Tap a question.</p>
+  <ul class="a-qs">${QUESTIONS.map(q => `<li><a href="#a-need"><span>${q.q}<small>${q.hint}</small></span></a></li>`).join('')}
+  <li><a href="#a-need"><span>Help by phone or online, from anywhere<small>National helplines and online groups</small></span></a></li></ul>
+  <h2 style="font-size:1.2rem;margin:1.5rem 0 0.25rem">Looking for something near you?</h2>
+  <form class="a-zip" onsubmit="event.preventDefault();location.hash='a-need'">
+    <label for="a-zipin" class="sample" style="flex-basis:100%;font-size:1rem;color:var(--fg)">ZIP code or county</label>
+    <input id="a-zipin" inputmode="numeric" autocomplete="off" placeholder="43215" value="">
+    <button class="btn" type="submit">Search</button></form>
+  <p class="sample">We don't save your ZIP code or anything you search for.</p>`);
+}
+function aNeed() {
+  return aChrome(`<a class="back" href="#a-home">‹ All questions</a>
+  <h1 class="a-h1" style="margin-top:0.25rem">Talk to someone about care at home</h1>
+  <p style="margin:0">These groups can visit, call you, or help you hire help at home.</p>
+  <form class="a-zip" style="margin-top:1rem" onsubmit="event.preventDefault()"><label for="a-zip2" class="sample" style="flex-basis:100%;font-size:1rem;color:var(--fg)">Near ZIP code or county</label>
+  <input id="a-zip2" inputmode="numeric" value="43215"><button class="btn ghost" type="submit">Update</button></form>
+  <p class="sample">Sample listings. Every name and number below is fake.</p>
+  <ul class="a-list">${LISTINGS.map(l => `<li class="a-card"><h3><a href="#a-listing">${l.name}</a></h3>
+    <div>${l.what}</div>
+    <div class="a-meta">${l.miles != null ? l.miles + ' miles away · ' : ''}${l.mode} · ${l.cost}</div>
+    <div class="a-meta">Checked ${l.verified}</div>
+    ${phoneLink(l, 'btn ghost')}</li>`).join('')}</ul>`);
+}
+function aListing() {
+  const l = LISTING;
+  return aChrome(`<a class="back" href="#a-need">‹ Back to the list</a>
+  <h1 class="a-h1" style="margin-top:0.25rem">${l.name}</h1>
+  <p class="sample">Sample listing. Every detail is fake.</p>
+  <p style="font-size:1.2rem;margin:0.5rem 0 1rem">${l.what}</p>
+  <div class="actions stack">${phoneLink(l)}<a class="btn ghost" href="#a-listing">Directions</a><a class="btn ghost" href="#a-listing">Website</a></div>
+  <dl class="facts"><div><dt>Who it's for</dt><dd>${l.who}</dd></div><div><dt>Cost</dt><dd>${l.cost}</dd></div>
+  <div><dt>Hours</dt><dd>${l.hours}</dd></div><div><dt>Where</dt><dd>${l.addr}<br><span class="a-meta">${l.miles} miles from 43215 · Serves ${l.area}</span></dd></div>
+  <div><dt>Run by</dt><dd>${l.owner}</dd></div></dl>
+  <div class="a-verified"><b>Last checked ${l.verified}</b><br>Source: ${l.source}</div>
+  ${report('a')}`);
+}
+
+/* ---------- B ---------- */
+function bChrome(head, body) {
+  return `<header class="b-head"><div class="wrap"><div class="b-topline"><a class="b-brand b-serif" href="#b-home">${LOGO}Trailmark Care</a>${textSize()}</div>${head}</div></header>
+  <main class="wrap" id="main">${body}</main>
+  <nav class="b-helpbar" aria-label="Get help now"><ul class="wrap"><li>Help now</li>${HELP.map(h => `<li><a href="tel:${h.tel}"><b>${h.number}</b><span>${h.short}</span></a></li>`).join('')}</ul></nav>`;
+}
+function bHome() {
+  const groups = Object.entries(STAGES).map(([k, label]) => `<h2 class="b-stage"><span class="b-blaze" aria-hidden="true"></span>${label}</h2>
+    <ul class="b-grid">${QUESTIONS.filter(q => q.stage === k).map(q => `<li><a href="#b-need">${q.q}<small>${q.hint}</small></a></li>`).join('')}</ul>`).join('');
+  return bChrome(`<h1 class="b-h1 b-serif">You don't have to figure this out alone.</h1>
+    <p style="margin:0;opacity:0.92">Free, checked help for families living with dementia in Central Ohio.</p>`,
+    `${groups}<h2 class="b-stage"><span class="b-blaze" aria-hidden="true"></span>From anywhere</h2>
+    <ul class="b-grid"><li><a href="#b-need">Help by phone or online<small>National helplines and online groups</small></a></li></ul>
+    <p class="sample" style="margin-top:1.5rem">No sign-up. We don't save what you search for.</p>`);
+}
+function bNeed() {
+  return bChrome(`<a class="back" href="#b-home">‹ Home</a><h1 class="b-h1 b-serif" style="margin-top:0">Care at home</h1>
+    <p style="margin:0;opacity:0.92">Someone to talk to, and people who can help in the home.</p>`,
+    `<form class="a-zip" style="margin-top:1rem" onsubmit="event.preventDefault()"><label for="b-zip" style="flex-basis:100%;font-weight:600">Show places near</label>
+    <input id="b-zip" inputmode="numeric" value="43215" style="flex:1 1 8rem;min-height:3.25rem;padding:0 .75rem;border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--fg)">
+    <button class="btn" type="submit">Update</button></form>
+    <p class="sample">Sample listings. Every name and number below is fake.</p>
+    <ul class="b-list">${LISTINGS.map(l => `<li class="b-card"><h3 class="b-serif"><a href="#b-listing">${l.name}</a></h3>
+      <div>${l.what}</div>
+      <div class="b-stamp"><span><b>${l.miles != null ? l.miles + ' mi' : l.mode}</b></span><span>${l.cost}</span><span>Checked ${l.verified}</span></div></li>`).join('')}</ul>`);
+}
+function bListing() {
+  const l = LISTING;
+  return bChrome(`<a class="back" href="#b-need">‹ Care at home</a><h1 class="b-h1 b-serif" style="margin-top:0">${l.name}</h1>
+    <p style="margin:0;opacity:0.92">${l.what}</p>`,
+    `<p class="sample" style="margin-top:1rem">Sample listing. Every detail is fake.</p>
+    <div class="actions" style="margin-top:0.5rem">${phoneLink(l).replace('Call ' + l.phone, 'Call')}<a class="btn ghost" href="#b-listing">Directions</a><a class="btn ghost" href="#b-listing">Website</a></div>
+    <p style="font-size:1.25rem;font-weight:700;margin:0.75rem 0 0;font-variant-numeric:tabular-nums">${l.phone}</p>
+    <div class="b-verified"><span class="b-blaze" aria-hidden="true"></span><div><b>Checked ${l.verified}</b><br><span style="color:var(--muted)">by our team, using: ${l.source}</span></div></div>
+    <dl class="facts"><div><dt>Who it's for</dt><dd>${l.who}</dd></div><div><dt>Cost</dt><dd>${l.cost}</dd></div><div><dt>When</dt><dd>${l.hours}</dd></div>
+    <div><dt>Where</dt><dd>${l.addr}<br><span style="color:var(--muted)">${l.miles} miles from 43215</span></dd></div><div><dt>Area served</dt><dd>${l.area}</dd></div><div><dt>Run by</dt><dd>${l.owner}</dd></div></dl>
+    ${report('b')}`);
+}
+
+/* ---------- C ---------- */
+function cChrome(body) {
+  return `<nav class="c-help" aria-label="Get help now"><ul class="wrap">${HELP.map(h => `<li><a href="tel:${h.tel}"><span>${h.short}</span><b>${h.number}</b></a></li>`).join('')}</ul></nav>
+  <header class="wrap c-top"><a class="c-brand" href="#c-home">${LOGO}Trailmark Care</a>${textSize()}</header>
+  <main class="wrap" id="main">${body}</main>`;
+}
+const CHIPS = ['Care at home', 'Support groups', 'A break for you', 'Care homes', 'Legal help', 'Medicare', 'Specialists', 'Research studies', 'Phone & online'];
+function cSearch(val) {
+  return `<form class="c-search" onsubmit="event.preventDefault();location.hash='c-need'"><label for="c-zip">Find help near you</label>
+    <div class="c-row"><input id="c-zip" inputmode="numeric" autocomplete="off" placeholder="ZIP code or county" value="${val || ''}"><button class="btn" type="submit">Search</button></div>
+    <span class="sample">We don't save your ZIP code or searches.</span></form>`;
+}
+function cHome() {
+  return cChrome(`<h1 style="font-size:1.6rem;line-height:1.25;margin:0.5rem 0 0.25rem;text-wrap:balance">Dementia help in Central Ohio, all in one place</h1>
+  ${cSearch()}
+  <h2 class="c-h2">What do you need?</h2>
+  <ul class="c-chips">${CHIPS.map(c => `<li><a href="#c-need">${c}</a></li>`).join('')}</ul>
+  <h2 class="c-h2">Common questions</h2>
+  <ul class="c-rows">${QUESTIONS.slice(0, 5).map(q => `<li><a class="c-hit" href="#c-need"><b>${q.q}</b><span class="c-dist" aria-hidden="true">›</span><span>${q.hint}</span></a></li>`).join('')}</ul>`);
+}
+function cNeed() {
+  return cChrome(`${cSearch('43215')}
+  <ul class="c-chips" style="margin-top:0">${CHIPS.slice(0, 5).map((c, i) => `<li><a href="#c-need" ${i === 0 ? 'aria-current="true"' : ''}>${c}</a></li>`).join('')}</ul>
+  <h1 style="font-size:1.4rem;margin:0">Care at home near 43215</h1>
+  <p class="sample">4 sample results, closest first. Every name and number is fake.</p>
+  <ul class="c-rows">${LISTINGS.map(l => `<li><a class="c-hit" href="#c-listing"><b>${l.name}</b><span class="c-dist" style="grid-column:auto">${l.miles != null ? l.miles + ' mi' : 'Phone'}</span>
+    <span>${l.what}</span><span>${l.cost} · Checked ${l.verified}</span></a></li>`).join('')}</ul>`);
+}
+function cListing() {
+  const l = LISTING;
+  return cChrome(`<a class="back" href="#c-need">‹ Results near 43215</a>
+  <p style="margin:0.25rem 0"><span class="c-tag">${l.mode}</span> <span class="c-tag">${l.cost}</span> <span class="c-dist">${l.miles} mi</span></p>
+  <h1 style="font-size:1.6rem;line-height:1.25;margin:0.25rem 0 0.5rem">${l.name}</h1>
+  <p class="sample">Sample listing. Every detail is fake.</p>
+  <p style="margin:0.25rem 0 0">${l.what}</p>
+  <dl class="facts"><div><dt>Phone</dt><dd style="font-variant-numeric:tabular-nums;font-weight:700">${l.phone}</dd></div><div><dt>Address</dt><dd>${l.addr}</dd></div>
+  <div><dt>Hours</dt><dd>${l.hours}</dd></div><div><dt>Who it's for</dt><dd>${l.who}</dd></div><div><dt>Area served</dt><dd>${l.area}</dd></div><div><dt>Run by</dt><dd>${l.owner}</dd></div></dl>
+  <dl class="c-verified"><dt>Checked</dt><dd>${l.verified}</dd><dt>Source</dt><dd>${l.source}</dd></dl>
+  ${report('c')}
+  <div class="c-actbar"><div class="actions">${phoneLink(l).replace('Call ' + l.phone, 'Call')}<a class="btn ghost" href="#c-listing">Directions</a><a class="btn ghost" href="#c-listing">Website</a></div></div>`);
+}
+
+const VIEWS = { 'a-home': aHome, 'a-need': aNeed, 'a-listing': aListing, 'b-home': bHome, 'b-need': bNeed, 'b-listing': bListing,
+  'c-home': cHome, 'c-need': cNeed, 'c-listing': cListing };
+function render() {
+  const key = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'a-home';
+  const dir = key[0];
+  document.body.className = 'dir-' + dir;
+  document.getElementById('app').innerHTML = VIEWS[key]();
+  document.querySelectorAll('.switcher a').forEach(a => a.setAttribute('aria-current', String(a.dataset.dir === dir)));
+  const h1 = document.querySelector('h1'); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-size]');
+  if (s) { size = +s.dataset.size; document.documentElement.style.fontSize = SIZES[size];
+    document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.size === size))); }
+  const r = e.target.closest('[data-report]');
+  if (r) { r.hidden = true; const area = r.parentElement.querySelector('[data-report-area]'); area.innerHTML = reportForm(); area.querySelector('select').focus(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.matches('[data-report-form]')) { e.preventDefault();
+    e.target.outerHTML = '<p class="thanks" role="status" tabindex="-1">Thank you. Our team will check this listing. (Prototype: nothing was sent.)</p>'; }
+});
+window.addEventListener('hashchange', render);
+render();
+</script>

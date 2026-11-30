@@ -21,12 +21,12 @@ export function useRouteFocus() {
 
   useEffect(() => {
     if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0)
-    document.title = 'dementiaHelper'
+    document.title = 'Trailmark Care'
     let focused = firstLoad
     const sync = () => {
       const h1 = document.querySelector('main h1')
       if (!h1) return false
-      document.title = `${h1.textContent} · dementiaHelper`
+      document.title = `${h1.textContent} · Trailmark Care`
       if (!focused) focused = focusHeading()
       return focused
     }

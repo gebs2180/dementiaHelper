@@ -51,7 +51,7 @@ describe('useRouteFocus', () => {
 
   it('names the tab on first load without moving focus or scroll', async () => {
     renderApp()
-    await waitFor(() => expect(document.title).toBe('List · dementiaHelper'))
+    await waitFor(() => expect(document.title).toBe('List · Trailmark Care'))
     expect(scrollTo).not.toHaveBeenCalled()
     expect(document.body).toHaveFocus()
   })
@@ -62,7 +62,7 @@ describe('useRouteFocus', () => {
     await user.click(screen.getByRole('link', { name: 'Open' }))
     expect(await screen.findByRole('heading', { name: 'Support groups' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Support groups' })).toHaveFocus())
-    expect(document.title).toBe('Support groups · dementiaHelper')
+    expect(document.title).toBe('Support groups · Trailmark Care')
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
   })
 })

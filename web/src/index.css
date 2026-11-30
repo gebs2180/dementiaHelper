@@ -1,51 +1,113 @@
 /*
- * Placeholder styling: plain, readable and accessible (WCAG 2.2 AA) until the real design lands. Large text and tap
- * targets for older users; every size is in rem, so the text-size control scales the whole page.
+ * Trailmark Care, direction "B · Trail" (Zach, 2026-11-30; docs/design/prototypes.html). A forest-green header band,
+ * ochre trail blazes as markers, a serif for headings and the system font for reading. System fonts only: nothing is
+ * fetched from a font CDN. Every size is in rem, so the text-size control scales the whole page. Colors meet WCAG 2.2
+ * AA in light and dark.
  */
 :root {
-  --text: #1a1a1a;
-  --muted: #4a4a4a;
-  --bg: #ffffff;
-  --accent: #1d4f91; /* 8.3:1 on white */
-  --help-bg: #7a1414; /* white text 9.6:1 */
+  --bg: #fbf8f2;
+  --surface: #ffffff;
+  --fg: #23261d;
+  --muted: #545847;
+  --accent: #2f5d3a;
+  --accent-fg: #ffffff;
+  --mark: #b8621b;
+  --line: #ddd6c6;
+  --help: #23261d;
+  --help-fg: #ffffff;
+  --chip: #eef2e6;
+  --warn-bg: #fff4dc;
+  --warn-line: #b8621b;
   --error: #a4161a;
   --focus: #f2a900;
-  --line: #c8c8c8;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  /* Room under the page for the help bar fixed to the bottom of the screen. */
+  --helpbar-space: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 
+  color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.55;
-  color: var(--text);
+  color: var(--fg);
   background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191b15;
+    --surface: #22251d;
+    --fg: #efeadf;
+    --muted: #bdb7a6;
+    --accent: #9cc9a4;
+    --accent-fg: #14261a;
+    --mark: #e39a5a;
+    --line: #3a3d31;
+    --help: #efeadf;
+    --help-fg: #191b15;
+    --chip: #2a3024;
+    --warn-bg: #3a2c17;
+    --warn-line: #e39a5a;
+    --error: #ff8a80;
+  }
 }
 
 body {
   margin: 0;
   font-size: 1.125rem;
+  background: var(--bg);
+  padding-bottom: var(--helpbar-space);
 }
 
-main,
-.topbar {
-  max-width: 44rem;
+.wrap,
+main {
+  max-width: 48rem;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding-inline: 1rem;
 }
 
 main {
-  padding-bottom: 3rem;
+  padding-bottom: 2rem;
+}
+
+h1,
+h2,
+h3,
+.serif {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.75rem;
-  line-height: 1.25;
-  margin: 1.5rem 0 1rem;
+  font-size: 2rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.45rem;
+  margin: 2rem 0 0.75rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+p {
+  margin: 0.5rem 0 1rem;
 }
 
 .lead {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+}
+
+.muted {
+  color: var(--muted);
 }
 
 a {
   color: var(--accent);
+  text-underline-offset: 0.15em;
 }
 
 :focus-visible {
@@ -53,16 +115,42 @@ a {
   outline-offset: 2px;
 }
 
-button {
+/* Buttons and form fields: 48px-plus targets for older hands. */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   font: inherit;
+  font-weight: 600;
   min-height: 3rem;
   min-width: 3rem;
   padding: 0.5rem 1.25rem;
   border: 2px solid var(--accent);
   border-radius: 0.5rem;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+button.secondary,
+.btn.secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+button.danger {
+  background: var(--surface);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 button.link {
@@ -71,8 +159,81 @@ button.link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: inherit;
+  font-weight: inherit;
   text-decoration: underline;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 1rem 0 0.35rem;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 2px solid var(--muted);
+  border-radius: 0.4rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.6rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+textarea {
+  width: 100%;
+  min-height: 6rem;
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+  margin: 0.25rem 0;
+  min-height: 2.75rem;
+}
+
+.check input {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.hint {
+  display: block;
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -83,52 +244,38 @@ button.link {
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
-  z-index: 10;
+  z-index: 30;
   padding: 0.75rem 1rem;
-  background: var(--bg);
+  background: var(--surface);
+  color: var(--fg);
 }
 
-/* Help one tap away: emergency, crisis and the 24/7 helpline, on every page. */
-.helpbar {
-  background: var(--help-bg);
+/* The green band at the top of every page. */
+.band {
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
-.helpbar ul {
+.band a {
+  color: var(--accent-fg);
+}
+
+.topline {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 0.25rem 1rem;
-  list-style: none;
-}
-
-.helpbar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  color: #ffffff;
-  font-size: 1rem;
-}
-
-.helpbar-number {
-  font-weight: 700;
-  margin-left: 0.35rem;
-}
-
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 0.5rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  padding-block: 0.75rem;
 }
 
 .brand {
-  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  font-family: var(--serif);
+  font-size: 1.35rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -140,14 +287,328 @@ button.link {
 
 .textsize button {
   padding: 0 0.6rem;
-  background: var(--bg);
-  color: var(--accent);
   line-height: 1;
+  border-color: var(--accent-fg);
+  background: transparent;
+  color: var(--accent-fg);
 }
 
 .textsize button[aria-pressed='true'] {
+  background: var(--accent-fg);
+  color: var(--accent);
+}
+
+.hero {
+  /* Full width, continuing the header band, without widening the page. */
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
+  box-shadow: 0 0 0 100vmax var(--accent);
+  clip-path: inset(0 -100vmax);
+  padding: 0 0 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+
+.hero p {
+  margin-bottom: 0;
+}
+
+/* Section headings with an ochre trail blaze. */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.blaze {
+  width: 0.7rem;
+  height: 1.2rem;
+  background: var(--mark);
+  border-radius: 2px;
+  flex: none;
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.questions a {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1rem;
+  min-height: 4.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.questions a small {
+  display: block;
+  margin-top: 0.3rem;
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.questions a:hover {
+  border-color: var(--accent);
+}
+
+/* The help bar: fixed to the bottom of the screen on every page. */
+.helpbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--help);
+  color: var(--help-fg);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 3px solid var(--mark);
+}
+
+.helpbar ul {
+  list-style: none;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.25rem 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1.6fr;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.helpbar-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-right: 0.25rem;
+}
+
+.helpbar a {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  color: var(--help-fg);
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--help-fg) 35%, transparent);
+  border-radius: 0.4rem;
+  line-height: 1.15;
+  padding: 0.2rem;
+}
+
+.helpbar-number {
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.helpbar-label {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 30rem) {
+  .helpbar ul {
+    grid-template-columns: 1fr 1fr 1.8fr;
+    padding-inline: 0.5rem;
+  }
+
+  .helpbar-title {
+    display: none;
+  }
+}
+
+/* Search by ZIP or county. */
+.place-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+
+.place-search label {
+  margin-top: 0;
+}
+
+.place-search input {
+  width: 8rem;
+}
+
+.place-search .or {
+  align-self: center;
+  color: var(--muted);
+  padding-top: 1.5rem;
+}
+
+/* Listing cards. */
+.cards {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.card {
+  border-top: 4px solid var(--mark);
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: 0 0 0.4rem 0.4rem;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+.card h3 a {
+  color: var(--fg);
+}
+
+.card p {
+  margin: 0.25rem 0;
+}
+
+.stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+.stamp b {
+  color: var(--fg);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.chips li {
+  background: var(--chip);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.95rem;
+}
+
+/* A listing page. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.actions .btn {
+  min-height: 3.5rem;
+}
+
+.big-phone {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.verified {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.9rem;
+  border: 2px dashed var(--mark);
+  border-radius: 0.4rem;
+  margin: 1rem 0;
+}
+
+.verified p {
+  margin: 0;
+}
+
+.notice {
+  padding: 0.9rem 1rem;
+  background: var(--warn-bg);
+  border-left: 5px solid var(--warn-line);
+  border-radius: 0.25rem;
+  margin: 1rem 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .facts dd {
+    margin-bottom: 0.6rem;
+  }
+}
+
+.quote {
+  margin: 0.5rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 4px solid var(--line);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.panel > h2:first-child,
+.panel > h3:first-child {
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .error {
@@ -155,7 +616,111 @@ button.link {
   font-weight: 600;
 }
 
+.success {
+  font-weight: 600;
+}
+
 .loading,
 .who {
   color: var(--muted);
+}
+
+.breadcrumb {
+  margin: 1rem 0 0;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-block: 1rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Admin pages: the same look, denser. */
+.admin-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.admin-nav a[aria-current='page'] {
+  text-decoration-thickness: 3px;
+}
+
+.diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  margin: 0.5rem 0;
+}
+
+.diff th,
+.diff td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+}
+
+.counts a {
+  display: block;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--mark);
+  border-radius: 0 0 0.4rem 0.4rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.counts b {
+  display: block;
+  font-size: 1.8rem;
+  font-family: var(--serif);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .questions a,
+  button,
+  .btn {
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
 }
