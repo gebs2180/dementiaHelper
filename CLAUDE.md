@@ -32,6 +32,8 @@ and [docs/architecture.md](docs/architecture.md) before code.
 - **Data: a curated database, not live AI search** (Zach, 2026-11-30). Official APIs sync automatically; crawled or
   LLM-extracted changes wait for human review. See [docs/architecture.md](docs/architecture.md).
 - **Hosting: its own Hetzner server**, same accounts as the sibling projects, its own Auth0 tenant and database.
+- **Report a problem limits** (Zach, 2026-11-30): 5 per address and 20 per listing per hour, and a 1,000-per-hour
+  total backstop that alerts instead of silently refusing.
 
 ## Defaults to confirm (ask before changing; record the answer here)
 

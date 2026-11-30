@@ -46,7 +46,7 @@ class ProblemReportController {
     @PostMapping("/api/public/resources/{id}/reports")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void reportProblem(@PathVariable UUID id, @RequestBody @Valid ReportRequest request, HttpServletRequest http) {
-        if (!limiter.tryAcquire(http.getRemoteAddr())) {
+        if (!limiter.tryAcquire(http.getRemoteAddr(), id)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, Error.RATE_LIMITED,
                     "We've had a lot of reports just now. Please try again in an hour.");
         }

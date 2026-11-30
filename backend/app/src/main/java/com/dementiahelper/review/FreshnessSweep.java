@@ -35,6 +35,7 @@ class FreshnessSweep {
         windows.put(ResourceType.SUPPORT_GROUP, properties.freshness().supportGroups());
         windows.put(ResourceType.HELPLINE, properties.freshness().helplines());
         windows.put(ResourceType.PROGRAM, properties.freshness().programs());
+        windows.put(ResourceType.ORGANIZATION, properties.freshness().organizations());
         return windows;
     }
 
