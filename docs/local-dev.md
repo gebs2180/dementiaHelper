@@ -25,7 +25,6 @@ cd backend
 # Only for admin sign-in; leave these out to run the public pages.
 $env:SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI = "https://dev-xxxxxxxx.us.auth0.com/"
 $env:SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES = "https://api.trailmarkcare.org"
-$env:DEMENTIAHELPER_SECURITY_REQUIRE_ADMIN_MFA = "false"
 .\gradlew.bat :app:bootRun
 ```
 

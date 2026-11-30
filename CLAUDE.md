@@ -21,6 +21,7 @@ and [docs/architecture.md](docs/architecture.md) before code.
   app-store checks found no conflict in caregiving or health; a TRAILMARK mark exists for insurance and financial
   services (Trailmark Inc., 2017), so get a trademark check on USPTO TSDR or from a lawyer before printing it on
   handouts. "Dementia" goes in the app-store subtitle, not the icon label.
+- **Primary domain: trailmarkcare.org** (Zach, 2026-11-30), registered at Cloudflare.
 - **Pilot market: Columbus, Ohio** (Zach, 2026-11-30). Phone and online resources are listed nationally.
 - **Depth: Lewy body dementia and FTD, on an all-types base** (Zach, 2026-11-30). General resources show for every
   type.
@@ -34,8 +35,6 @@ and [docs/architecture.md](docs/architecture.md) before code.
 
 ## Defaults to confirm (ask before changing; record the answer here)
 
-- Domain: trailmarkcare.com, .org and .app were all free on 2026-11-30 (Zach registers them). Which one is primary
-  is still open.
 - Freshness windows: support groups 90 days, helplines and programs 180 days (`dementiahelper.review.freshness.*`).
 - LLM for crawler extraction (phase 2): Claude via the Anthropic API.
 - **Listing policy for for-profit providers** (home care franchises, placement advisors): list them, labeled

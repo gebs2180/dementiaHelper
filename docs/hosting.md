@@ -35,7 +35,7 @@ Spring Boot project `dementiahelper`.
 
 1. Hetzner: a new project `dementiahelper`, then a **CX23** server, Ubuntu 24.04, Zach's SSH key, IPv4 on. A firewall
    allowing inbound TCP 22 (from Zach's IP if possible), TCP 80, TCP 443 and UDP 443.
-2. DNS for the domain (still to decide, see CLAUDE.md): an **A** record to the server, **DNS only**, so Caddy gets the
+2. DNS for **trailmarkcare.org** (Cloudflare): an **A** record to the server, **DNS only**, so Caddy gets the
    certificate. Before then, `<ip-with-dashes>.sslip.io` works.
 3. Set up the box: unattended upgrades, Docker Engine with the compose plugin, a `deploy` user in the `docker` group
    with Zach's key, password SSH off, and 2 GB of swap (for the `--build` fallback).
@@ -57,7 +57,7 @@ Without it `backup.sh` refuses to run; there is no unencrypted fallback.
 
 ### 4. Auth0
 
-A new tenant for dementiaHelper (not a sibling project's), with a development tenant for local work:
+Full steps, the Action code and troubleshooting are in [auth.md](auth.md). In short, a tenant in its own Auth0 account (not a sibling project's):
 
 1. **API**: identifier `https://api.trailmarkcare.org` (a name; it doesn't have to resolve), offline access on.
 2. **SPA**: callback, logout and web origins `http://localhost:5173` (dev) or `https://<site address>` (prod);
