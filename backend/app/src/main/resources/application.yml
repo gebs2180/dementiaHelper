@@ -54,18 +54,21 @@ dementiahelper:
       from: dementiaHelper <notify@example.com>
       app-url: http://localhost:5173
   review:
-    # How long a listing stays live after it was last verified before the nightly sweep marks it stale. Defaults to
-    # confirm with Zach (CLAUDE.md): ask before changing. Other types are never swept.
+    # How long a listing stays live after it was last verified before the nightly sweep marks it stale. Providers,
+    # facilities and trials are never swept: official syncs own their freshness.
     freshness:
       support-groups: 90d
       helplines: 180d
       programs: 180d
+      organizations: 365d
       sweep-enabled: true
       sweep-cron: "0 30 3 * * *"
     # Anonymous "Report a problem" limits, counted in memory per instance.
     reports:
       per-client: 5
-      total: 200
+      per-listing: 20
+      # Backstop only: hitting it logs one ERROR per window (Sentry) and refuses reports until the window ends.
+      total: 1000
       window: 1h
 
 management:

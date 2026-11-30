@@ -15,12 +15,13 @@ record ReviewProperties(@DefaultValue Freshness freshness, @DefaultValue Reports
 
     /**
      * Freshness windows by listing type. These are defaults to confirm with Zach (CLAUDE.md): ask before changing
-     * them. Types without a window here (organizations, providers, facilities, trials) are never swept: API data's
-     * freshness is its last successful sync.
+     * them. Types without a window here (providers, facilities, trials) are never swept: they come from official
+     * syncs and go stale when their sync fails (the ingest module will own that).
      *
      * @param supportGroups support groups: 90 days
      * @param helplines     helplines: 180 days
      * @param programs      programs: 180 days
+     * @param organizations organizations: 365 days
      * @param sweepEnabled  run the sweep on a schedule (tests call it directly)
      * @param sweepCron     when the sweep runs, in America/New_York
      */
@@ -28,6 +29,7 @@ record ReviewProperties(@DefaultValue Freshness freshness, @DefaultValue Reports
             @DefaultValue("90d") Duration supportGroups,
             @DefaultValue("180d") Duration helplines,
             @DefaultValue("180d") Duration programs,
+            @DefaultValue("365d") Duration organizations,
             @DefaultValue("true") boolean sweepEnabled,
             @DefaultValue("0 30 3 * * *") String sweepCron) {
     }
@@ -37,13 +39,16 @@ record ReviewProperties(@DefaultValue Freshness freshness, @DefaultValue Reports
      * never stored or logged.
      *
      * @param perClient how many reports one address may send per window
-     * @param total     how many reports everyone together may send per window, so a flood from many addresses can't
-     *                  bury the queue
+     * @param perListing how many reports one listing may get per window, so a flood on one listing can't use up
+     *                  anyone else's reports
+     * @param total     backstop only: how many reports everyone together may send per window. Hitting it logs one
+     *                  ERROR per window, so it alerts instead of silently refusing
      * @param window    the counting window
      */
     record Reports(
             @DefaultValue("5") int perClient,
-            @DefaultValue("200") int total,
+            @DefaultValue("20") int perListing,
+            @DefaultValue("1000") int total,
             @DefaultValue("1h") Duration window) {
     }
 }
