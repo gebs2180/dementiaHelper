@@ -68,7 +68,8 @@ Phase 0 scaffold (the code started as a trimmed copy of Combpatible's; nothing i
   `notify` (outbox plus Resend, no templates yet), shared `api` (errors, OpenAPI) and `persistence`, and empty `directory`, `ingest`,
   `review` and `tracking` for phase 1.
 - **Schema** `backend/app/src/main/resources/db/migration`: `V1` platform tables, `V2__directory_domain.sql` the whole
-  phase 1 schema (PostGIS). **The next free migration is V3.**
+  phase 1 schema (PostGIS), `V3__categories_ownership_county.sql` the `category` lookup table (seeded) with the
+  `resource_category` join, `ownership`, `disclosure` and `county` on resource. **The next free migration is V4.**
 - **Tests:** `ModularityTest`, `OpenApiSpecTest` (writes `web/openapi.json`), `DeployConfigTest` (Caddyfile, compose
   and Dockerfile hardening), Testcontainers on `postgis/postgis:18-3.6`.
 - **Web** `web/src/`: the PWA shell, `HelpBar` (911, 988, 800-272-3900) on every page, `TextSize`, a lazy `AdminApp`
