@@ -10,7 +10,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       domain={import.meta.env.VITE_AUTH0_DOMAIN}
       clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
       authorizationParams={{
-        redirect_uri: window.location.origin,
+        // Auth0 only loads under /admin, so the login must come back there to exchange the code (or show the error).
+        redirect_uri: `${window.location.origin}/admin`,
         audience: import.meta.env.VITE_AUTH0_AUDIENCE,
       }}
       // Rotating refresh tokens kept in localStorage so a reload doesn't force a new login.

@@ -60,7 +60,8 @@ Without it `backup.sh` refuses to run; there is no unencrypted fallback.
 Full steps, the Action code and troubleshooting are in [auth.md](auth.md). In short, a tenant in its own Auth0 account (not a sibling project's):
 
 1. **API**: identifier `https://api.trailmarkcare.org` (a name; it doesn't have to resolve), offline access on.
-2. **SPA**: callback, logout and web origins `http://localhost:5173` (dev) or `https://<site address>` (prod);
+2. **SPA**: callback `http://localhost:5173/admin` (dev) or `https://<site address>/admin` (prod); logout and web
+   origins the same without `/admin`;
    refresh-token rotation on; authorized on the API.
 3. **Roles** `ADMIN` and `REVIEWER`. No families sign in, so there is no sign-up flow: disable sign-ups and add admin and
    reviewer users by hand.

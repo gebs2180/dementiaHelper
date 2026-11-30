@@ -24,7 +24,8 @@ repository variables `AUTH0_DOMAIN`, `AUTH0_SPA_CLIENT_ID` and `AUTH0_AUDIENCE` 
 2. **API.** Applications → APIs → Create API: name **Trailmark Care API**, identifier `https://api.trailmarkcare.org`,
    RS256. Then Settings → Access Settings: **Allow Offline Access** on.
 3. **SPA.** Applications → Applications → Create Application → Single Page Web Applications, name **Trailmark Care
-   Web**. Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins: `http://localhost:5173,
+   Web**. Allowed Callback URLs: `http://localhost:5173/admin, https://trailmarkcare.org/admin` (login returns to
+   `/admin`, the only place Auth0 loads). Allowed Logout URLs and Allowed Web Origins: `http://localhost:5173,
    https://trailmarkcare.org`. **Allow Refresh Token Rotation** on. Connections tab: only
    Username-Password-Authentication.
 4. **Authorize the SPA on the API.** Applications → APIs → Trailmark Care API → Application Access: Trailmark Care
@@ -74,7 +75,8 @@ backend sees (`/api/me`). Action changes can take a minute; log out and back in 
 |---|---|
 | "Client … is not authorized to access resource server" | Step 4 |
 | "Service not found: https://api.trailmarkcare.org" | API identifier and `VITE_AUTH0_AUDIENCE` must match exactly; restart `npm.cmd run dev` after editing `.env.local` |
-| "Callback URL mismatch" | Step 3; check the port Vite printed |
+| "Callback URL mismatch" | Step 3: the callback URLs end in `/admin`; check the port Vite printed |
+| Signed in, but back on the home page with `?code=` or `?error=` in the address | The callback isn't `/admin`, so Auth0 never loaded to finish the login; see step 3 |
 | Logged out on every reload, or "Missing Refresh Token" | Steps 2 and 3 (offline access, rotation); log out and in |
 | Every API call is 401 | Issuer needs the trailing slash; audience `https://api.trailmarkcare.org` |
 | Signed in, but `/admin` is 403 | `/api/me` shows the roles claim. Empty: assign the role and check the Action is deployed **and** in the post-login flow. Roles but no MFA: the Action isn't the one above |
