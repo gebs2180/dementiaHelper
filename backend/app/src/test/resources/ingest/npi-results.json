@@ -1,0 +1,49 @@
+{
+  "result_count": 4,
+  "results": [
+    {
+      "number": "9000000001",
+      "enumeration_type": "NPI-1",
+      "basic": { "first_name": "TEST", "last_name": "MCDOCTOR", "middle_name": "QUINN", "credential": "M.D.", "status": "A" },
+      "addresses": [
+        { "address_purpose": "MAILING", "country_code": "US", "address_1": "PO BOX 1", "city": "COLUMBUS", "postal_code": "432150000" },
+        { "address_purpose": "LOCATION", "country_code": "US", "address_1": "1 TEST CLINIC WAY", "address_2": "SUITE 100",
+          "city": "COLUMBUS", "postal_code": "432150001", "telephone_number": "614-555-0100" }
+      ],
+      "taxonomies": [
+        { "code": "207R00000X", "desc": "Internal Medicine", "primary": false },
+        { "code": "2084N0400X", "desc": "Psychiatry & Neurology, Neurology", "primary": true }
+      ]
+    },
+    {
+      "number": "9000000002",
+      "enumeration_type": "NPI-1",
+      "basic": { "first_name": "TEST", "last_name": "FARAWAY", "credential": "MD", "status": "A" },
+      "addresses": [
+        { "address_purpose": "LOCATION", "country_code": "US", "address_1": "2 TEST ROAD", "city": "CLEVELAND",
+          "postal_code": "44101", "telephone_number": "216-555-0100" }
+      ],
+      "taxonomies": [ { "code": "2084N0400X", "primary": true } ]
+    },
+    {
+      "number": "9000000003",
+      "enumeration_type": "NPI-1",
+      "basic": { "first_name": "TEST", "last_name": "DERMATOLOGIST", "status": "A" },
+      "addresses": [
+        { "address_purpose": "LOCATION", "country_code": "US", "address_1": "3 TEST ROAD", "city": "COLUMBUS",
+          "postal_code": "43215", "telephone_number": "614-555-0101" }
+      ],
+      "taxonomies": [ { "code": "207N00000X", "primary": true } ]
+    },
+    {
+      "number": "9000000004",
+      "enumeration_type": "NPI-1",
+      "basic": { "first_name": "TEST", "last_name": "PSYCHOLOGIST", "credential": "PH.D.", "status": "A" },
+      "addresses": [
+        { "address_purpose": "LOCATION", "country_code": "US", "address_1": "4 TEST AVE", "city": "COLUMBUS",
+          "postal_code": "43215", "telephone_number": "6145550102" }
+      ],
+      "taxonomies": [ { "code": "103G00000X", "primary": true } ]
+    }
+  ]
+}

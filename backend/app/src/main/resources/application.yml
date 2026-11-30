@@ -67,6 +67,30 @@ dementiahelper:
       per-client: 5
       total: 200
       window: 1h
+  ingest:
+    # Official APIs sync on their own (docs/architecture.md, "Data"). None needs a key. Requests name the app only
+    # (user-agent), at least min-interval apart per API. A listing not confirmed by a successful sync for max-age, or
+    # whose source's last sync failed, is marked stale. Crons are America/New_York.
+    jobs-enabled: true
+    user-agent: "TrailmarkCare/0.1 (+https://trailmarkcare.org)"
+    poll-interval: PT1M
+    stale-check-cron: "0 15 * * * *"
+    clinical-trials:
+      base-url: https://clinicaltrials.gov/api/v2
+      min-interval: 1s
+      max-age: 2d
+      cron: "0 0 2 * * *"
+    npi:
+      base-url: https://npiregistry.cms.hhs.gov/api
+      min-interval: 1s
+      max-age: 8d
+      cron: "0 0 3 * * SUN"
+    cms:
+      # Care Compare data changes monthly.
+      base-url: https://data.cms.gov/provider-data/api/1
+      min-interval: 500ms
+      max-age: 35d
+      cron: "0 0 4 5 * *"
 
 management:
   endpoints:

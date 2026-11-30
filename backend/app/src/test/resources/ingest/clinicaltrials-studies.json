@@ -1,0 +1,66 @@
+{
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": { "nctId": "NCT90000001", "briefTitle": "Test Study of a Test Drug in Lewy Body Dementia" },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "descriptionModule": { "briefSummary": "This is a made-up test study. It is not real." },
+        "conditionsModule": { "conditions": ["Dementia With Lewy Bodies", "Parkinson Disease Dementia"] },
+        "contactsLocationsModule": {
+          "centralContacts": [ { "name": "Test Person", "phone": "800-555-0100", "email": "test@example.org" } ],
+          "locations": [
+            { "facility": "Test Clinic Cleveland", "status": "RECRUITING", "city": "Cleveland", "state": "Ohio",
+              "zip": "44101", "country": "United States", "geoPoint": { "lat": 41.4993, "lon": -81.6944 },
+              "contacts": [ { "name": "Test Coordinator", "phone": "216-555-0100" } ] },
+            { "facility": "Test Clinic Columbus", "status": "RECRUITING", "city": "Columbus", "state": "Ohio",
+              "zip": "43215", "country": "United States",
+              "contacts": [ { "name": "Test Coordinator", "phone": "(614) 555-0100", "email": "site@example.org" } ] },
+            { "facility": "Test Clinic Closed", "status": "COMPLETED", "city": "Columbus", "state": "Ohio",
+              "zip": "43215", "country": "United States", "geoPoint": { "lat": 39.96, "lon": -83.0 } }
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": { "nctId": "NCT90000002", "briefTitle": "Test Remote Study for Caregivers of People With Frontotemporal Dementia" },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "descriptionModule": { "briefSummary": "A made-up online test study." },
+        "conditionsModule": { "conditions": ["Frontotemporal Dementia", "Primary Progressive Aphasia"] },
+        "contactsLocationsModule": {
+          "centralContacts": [ { "phone": "800-555-0101" } ],
+          "locations": [
+            { "facility": "Test University", "status": "RECRUITING", "city": "Boston", "state": "Massachusetts",
+              "zip": "02101", "country": "United States" }
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": { "nctId": "NCT90000003", "briefTitle": "Test Study in Mild Cognitive Impairment Only" },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "conditionsModule": { "conditions": ["Mild Cognitive Impairment"] },
+        "contactsLocationsModule": {
+          "locations": [
+            { "facility": "Test Clinic Columbus", "status": "RECRUITING", "city": "Columbus", "state": "Ohio",
+              "zip": "43215", "country": "United States" }
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": { "nctId": "NCT90000004", "briefTitle": "Test Alzheimer Study Without an Ohio Site" },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "conditionsModule": { "conditions": ["Alzheimer Disease"] },
+        "contactsLocationsModule": {
+          "locations": [
+            { "facility": "Test Hospital", "status": "RECRUITING", "city": "Chicago", "state": "Illinois",
+              "zip": "60601", "country": "United States" }
+          ]
+        }
+      }
+    }
+  ]
+}

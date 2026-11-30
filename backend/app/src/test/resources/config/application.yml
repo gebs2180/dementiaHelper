@@ -1,0 +1,6 @@
+# Test overrides, loaded on top of src/main/resources/application.yml (Spring Boot reads classpath:/config/ after the
+# classpath root, so these win).
+dementiahelper:
+  ingest:
+    # Tests never call the live APIs: no scheduled syncs. Ingest tests run syncs directly against recorded fixtures.
+    jobs-enabled: false

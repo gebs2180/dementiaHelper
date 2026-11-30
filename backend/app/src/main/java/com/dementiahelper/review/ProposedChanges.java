@@ -13,7 +13,9 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -106,6 +108,13 @@ public class ProposedChanges {
     @Transactional
     public Proposal proposeFromSource(Kind kind, UUID resourceId, String source, String sourceId, UUID syncRunId,
                                       ResourceInput input, String extractedBy) {
+        return proposeFromSource(kind, resourceId, source, sourceId, syncRunId, input, extractedBy, null);
+    }
+
+    /** As above, with a note telling the reviewer why it needs a person (e.g. "the phone number changed"). */
+    @Transactional
+    public Proposal proposeFromSource(Kind kind, UUID resourceId, String source, String sourceId, UUID syncRunId,
+                                      ResourceInput input, String extractedBy, String note) {
         if (kind == Kind.CREATE) {
             if (resourceId != null) {
                 throw invalid("A new listing has no resourceId");
@@ -113,14 +122,56 @@ public class ProposedChanges {
             if (directory.hasListing(source, sourceId)) {
                 throw invalid("This source record already has a listing: propose an UPDATE");
             }
-            return insert(kind, null, source, sourceId, syncRunId, required(input), extractedBy, null, null, null);
+            return insert(kind, null, source, sourceId, syncRunId, required(input), extractedBy, null, note, null);
         }
         ResourceView current = changeable(resourceId);
         if (!current.source().equals(source) || !current.sourceId().equals(sourceId)) {
             throw invalid("The listing came from a different source record");
         }
         ResourceInput proposed = kind == Kind.UPDATE ? required(input) : current.resource();
-        return insert(kind, current.id(), source, sourceId, syncRunId, proposed, extractedBy, null, null, current.version());
+        return insert(kind, current.id(), source, sourceId, syncRunId, proposed, extractedBy, null, note, current.version());
+    }
+
+    /**
+     * A source's pending changes, by source record id: for a sync deciding what to propose (ingest). There is at most
+     * one per record ({@code proposed_change_one_pending}).
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Proposal> pendingFromSource(String source) {
+        Map<String, Proposal> pending = new HashMap<>();
+        jdbc.sql("select * from proposed_change where source = :source and status = 'PENDING'")
+                .param("source", source)
+                .query((rs, n) -> proposal(rs)).list()
+                .forEach(p -> pending.put(p.sourceId(), p));
+        return pending;
+    }
+
+    /**
+     * Whether a reviewer already rejected this exact change to this source record, so a sync doesn't ask again every
+     * run. For RETIRE, {@code proposed} is the listing as it is now.
+     */
+    @Transactional(readOnly = true)
+    public boolean wasRejected(String source, String sourceId, Kind kind, ResourceInput proposed) {
+        return jdbc.sql("""
+                        select * from proposed_change
+                        where source = :source and source_id = :sourceId and kind = :kind and status = 'REJECTED'
+                        """)
+                .param("source", source).param("sourceId", sourceId).param("kind", kind.name())
+                .query((rs, n) -> proposal(rs)).list()
+                .stream().anyMatch(p -> p.proposed().equals(proposed));
+    }
+
+    /**
+     * Withdraws a source's pending change to a record because newer source data replaces it (ingest): it leaves the
+     * queue as SUPERSEDED, undecided. Returns whether there was one.
+     */
+    @Transactional
+    public boolean supersedeFromSource(String source, String sourceId) {
+        return jdbc.sql("""
+                        update proposed_change set status = 'SUPERSEDED'
+                        where source = :source and source_id = :sourceId and status = 'PENDING' and proposed_by is null
+                        """)
+                .param("source", source).param("sourceId", sourceId).update() > 0;
     }
 
     /** The queue: pending changes oldest first, or the decided ones newest first. */
