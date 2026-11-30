@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The directory's public service: what other modules (review, later ingest) and the directory's own controllers use
+ * The directory's public service: what other modules (review, ingest) and the directory's own controllers use
  * to read and change listings. No access checks here: the routes decide who may call what (SecurityConfig), and
  * review decides what goes live.
  */
@@ -113,10 +113,24 @@ public class Directory {
      */
     @Transactional
     public ResourceView createLive(String source, String sourceId, ResourceInput input, UUID verifiedBy) {
+        return insertLive(source, sourceId, input, verifiedBy, Instant.now());
+    }
+
+    /**
+     * Adds a listing from an official source's sync (ingest): live at once, verified as of the sync, with no person as
+     * verifier. Only for sources whose data may go live after validation ({@code source.auto_publish}).
+     */
+    @Transactional
+    public ResourceView createFromSync(String source, String sourceId, ResourceInput input, Instant syncedAt) {
+        requireAutoPublish(source);
+        return insertLive(source, sourceId, input, null, syncedAt);
+    }
+
+    private ResourceView insertLive(String source, String sourceId, ResourceInput input, UUID verifiedBy, Instant at) {
         ResourceInput r = validate(input);
         requireSource(source);
         UUID id = UUID.randomUUID();
-        Timestamp now = Timestamp.from(Instant.now());
+        Timestamp now = Timestamp.from(at);
         jdbc.sql("""
                         insert into resource (id, source, source_id, type, name, summary, dementia_types, formats, market,
                           county, location, address_line, city, region, postal_code, phone, website, email, hours,
@@ -220,6 +234,103 @@ public class Directory {
                 .param("type", type.name())
                 .param("before", Timestamp.from(verifiedBefore))
                 .update();
+    }
+
+    /**
+     * Applies an official source's sync to one of its listings (ingest): the source's details replace the listing's,
+     * verified as of the sync, and a stale listing is live again. No version check: the source is the authority for
+     * its own records, and changes it may not make on its own go through review instead. Refuses a retired listing.
+     */
+    @Transactional
+    public ResourceView applySync(UUID id, ResourceInput input, Instant syncedAt) {
+        ResourceInput r = validate(input);
+        ResourceView current = get(id);
+        requireAutoPublish(current.source());
+        int updated = jdbc.sql("""
+                        update resource set type = :type, name = :name, summary = :summary,
+                          dementia_types = cast(:dementiaTypes as text[]), formats = cast(:formats as text[]),
+                          market = :market, county = :county, location = """ + POINT + """
+                        , address_line = :addressLine, city = :city, region = :region, postal_code = :postalCode,
+                          phone = :phone, website = :website, email = :email, hours = :hours, source_url = :sourceUrl,
+                          ownership = :ownership, disclosure = :disclosure, version = version + 1, updated_at = now(),
+                          last_verified_at = :syncedAt, last_verified_by = null, status = 'LIVE'
+                        where id = :id and status <> 'RETIRED'
+                        """)
+                .paramSource(params(r)
+                        .addValue("id", id)
+                        .addValue("syncedAt", Timestamp.from(syncedAt)))
+                .update();
+        if (updated == 0) {
+            throw whyNotWritten(id);
+        }
+        writeCategories(id, r.categories());
+        return get(id);
+    }
+
+    /**
+     * A source's sync found these records unchanged: their listings count as verified as of the sync, and stale ones
+     * are live again. Leaves {@code version} alone. Returns how many listings it touched.
+     */
+    @Transactional
+    public int confirmSync(String source, Collection<String> sourceIds, Instant syncedAt) {
+        if (sourceIds.isEmpty()) {
+            return 0;
+        }
+        return jdbc.sql("""
+                        update resource set last_verified_at = :syncedAt, status = 'LIVE', updated_at = now()
+                        where source = :source and source_id = any (cast(:ids as text[])) and status in ('LIVE', 'STALE')
+                        """)
+                .param("syncedAt", Timestamp.from(syncedAt))
+                .param("source", source)
+                .param("ids", sourceIds.toArray(String[]::new))
+                .update();
+    }
+
+    /**
+     * Marks a source's live listings last verified before {@code verifiedBefore} as stale: the source's sync failed,
+     * or hasn't succeeded within its schedule (ingest). Leaves {@code version} alone. Returns how many.
+     */
+    @Transactional
+    public int markSourceStale(String source, Instant verifiedBefore) {
+        return jdbc.sql("""
+                        update resource set status = 'STALE', updated_at = now()
+                        where status = 'LIVE' and source = :source and last_verified_at < :before
+                        """)
+                .param("source", source)
+                .param("before", Timestamp.from(verifiedBefore))
+                .update();
+    }
+
+    /** Every listing from a source, in any status, for a sync to compare against. */
+    @Transactional(readOnly = true)
+    public List<ResourceView> fromSource(String source) {
+        return jdbc.sql(ResourceRows.SELECT + " where r.source = :source order by r.source_id")
+                .param("source", source)
+                .query((rs, n) -> ResourceRows.view(rs)).list();
+    }
+
+    /**
+     * Where a ZIP code is, by its Census ZCTA point (V7): its county and state, for placing a provider whose source
+     * gives only an address.
+     */
+    public record PostalPlace(String code, String county, String region, ResourceInput.Point location) {
+    }
+
+    /** Every ZIP code the directory knows, by code. */
+    @Transactional(readOnly = true)
+    public Map<String, PostalPlace> postalPlaces() {
+        Map<String, PostalPlace> places = new HashMap<>();
+        jdbc.sql("""
+                        select code, county, region, ST_Y(location::geometry) as latitude,
+                          ST_X(location::geometry) as longitude
+                        from postal_code
+                        """)
+                .query(rs -> {
+                    String code = rs.getString("code");
+                    places.put(code, new PostalPlace(code, rs.getString("county"), rs.getString("region"),
+                            new ResourceInput.Point(rs.getDouble("latitude"), rs.getDouble("longitude"))));
+                });
+        return places;
     }
 
     @Transactional(readOnly = true)
@@ -355,6 +466,14 @@ public class Directory {
                 .query(Integer.class).single() > 0;
         if (!exists) {
             throw new ApiException(HttpStatus.BAD_REQUEST, Error.UNKNOWN_SOURCE, "There is no source called " + source);
+        }
+    }
+
+    private void requireAutoPublish(String source) {
+        boolean autoPublish = jdbc.sql("select auto_publish from source where code = :code").param("code", source)
+                .query(Boolean.class).optional().orElse(false);
+        if (!autoPublish) {
+            throw new IllegalStateException("Source " + source + " may not publish without review");
         }
     }
 
