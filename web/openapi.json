@@ -1,6 +1,148 @@
 {
   "components" : {
     "schemas" : {
+      "AdminResourceControllerRetireRequest" : {
+        "properties" : {
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "AdminResourceControllerUpdateRequest" : {
+        "properties" : {
+          "resource" : {
+            "$ref" : "#/components/schemas/ResourceInput"
+          },
+          "verified" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "resource", "verified", "version" ]
+      },
+      "Category" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "label" ]
+      },
+      "Listing" : {
+        "properties" : {
+          "addressLine" : {
+            "type" : "string"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Category"
+            },
+            "type" : "array"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "county" : {
+            "type" : "string"
+          },
+          "dementiaTypes" : {
+            "items" : {
+              "enum" : [ "ALL", "ALZHEIMERS", "LEWY_BODY", "FTD", "VASCULAR", "MIXED", "OTHER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "disclosure" : {
+            "type" : "string"
+          },
+          "distanceMiles" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "formats" : {
+            "items" : {
+              "enum" : [ "IN_PERSON", "PHONE", "ONLINE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "hours" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastVerifiedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/ResourceInputPoint"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "mayBeOutOfDate" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "ownership" : {
+            "enum" : [ "NONPROFIT", "GOVERNMENT", "FOR_PROFIT" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "region" : {
+            "type" : "string"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/ListingSource"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "ORGANIZATION", "SUPPORT_GROUP", "HELPLINE", "PROGRAM", "PROVIDER", "FACILITY", "TRIAL" ],
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "addressLine", "categories", "city", "county", "dementiaTypes", "disclosure", "distanceMiles", "email", "formats", "hours", "id", "lastVerifiedAt", "location", "market", "mayBeOutOfDate", "name", "ownership", "phone", "postalCode", "region", "source", "summary", "type", "website" ]
+      },
+      "ListingSource" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "recordUrl" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name", "recordUrl" ]
+      },
       "MeControllerMe" : {
         "properties" : {
           "claimedRoles" : {
@@ -26,6 +168,392 @@
           }
         },
         "required" : [ "claimedRoles", "issuer", "mfa", "roles", "subject" ]
+      },
+      "ProblemReportControllerReportRequest" : {
+        "properties" : {
+          "details" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reason" : {
+            "enum" : [ "WRONG_PHONE", "WRONG_ADDRESS", "WRONG_HOURS", "CLOSED", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "details", "reason" ]
+      },
+      "ProblemReportControllerResolveRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "CONFIRMED", "DISMISSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "note", "status" ]
+      },
+      "ProblemReportsReport" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reason" : {
+            "enum" : [ "WRONG_PHONE", "WRONG_ADDRESS", "WRONG_HOURS", "CLOSED", "OTHER" ],
+            "type" : "string"
+          },
+          "resolutionNote" : {
+            "type" : "string"
+          },
+          "resolvedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "resolvedBy" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "resourceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "resourceName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "CONFIRMED", "DISMISSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "details", "id", "reason", "resolutionNote", "resolvedAt", "resolvedBy", "resourceId", "resourceName", "status" ]
+      },
+      "ProposalControllerApproveRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "resourceVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "note", "resourceVersion" ]
+      },
+      "ProposalControllerProposeRequest" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "RETIRE" ],
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "resource" : {
+            "$ref" : "#/components/schemas/ResourceInput"
+          },
+          "resourceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "note", "resource", "resourceId" ]
+      },
+      "ProposalControllerRejectRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ]
+      },
+      "ProposedChangesProposal" : {
+        "properties" : {
+          "baseVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "extractedBy" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "RETIRE" ],
+            "type" : "string"
+          },
+          "proposalNote" : {
+            "type" : "string"
+          },
+          "proposed" : {
+            "$ref" : "#/components/schemas/ResourceInput"
+          },
+          "proposedBy" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "resourceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reviewNote" : {
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reviewedBy" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "sourceId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUPERSEDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "baseVersion", "createdAt", "extractedBy", "id", "kind", "proposalNote", "proposed", "proposedBy", "resourceId", "reviewNote", "reviewedAt", "reviewedBy", "source", "sourceId", "status" ]
+      },
+      "ProposedChangesReview" : {
+        "properties" : {
+          "changedFields" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "current" : {
+            "$ref" : "#/components/schemas/ResourceView"
+          },
+          "listingChangedSinceProposed" : {
+            "type" : "boolean"
+          },
+          "proposal" : {
+            "$ref" : "#/components/schemas/ProposedChangesProposal"
+          }
+        },
+        "required" : [ "changedFields", "current", "listingChangedSinceProposed", "proposal" ]
+      },
+      "ResourceInput" : {
+        "properties" : {
+          "addressLine" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "categories" : {
+            "items" : {
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "city" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "county" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "dementiaTypes" : {
+            "items" : {
+              "enum" : [ "ALL", "ALZHEIMERS", "LEWY_BODY", "FTD", "VASCULAR", "MIXED", "OTHER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "disclosure" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "formats" : {
+            "items" : {
+              "enum" : [ "IN_PERSON", "PHONE", "ONLINE" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "hours" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/ResourceInputPoint"
+          },
+          "market" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[a-z0-9-]+$",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "ownership" : {
+            "enum" : [ "NONPROFIT", "GOVERNMENT", "FOR_PROFIT" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "postalCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "region" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sourceUrl" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "(?i)^https?://\\S+$",
+            "type" : "string"
+          },
+          "summary" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "ORGANIZATION", "SUPPORT_GROUP", "HELPLINE", "PROGRAM", "PROVIDER", "FACILITY", "TRIAL" ],
+            "type" : "string"
+          },
+          "website" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "(?i)^https?://\\S+$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "addressLine", "categories", "city", "county", "dementiaTypes", "disclosure", "email", "formats", "hours", "location", "market", "name", "ownership", "phone", "postalCode", "region", "sourceUrl", "summary", "type", "website" ]
+      },
+      "ResourceInputPoint" : {
+        "properties" : {
+          "latitude" : {
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90,
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180,
+            "type" : "number"
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
+      },
+      "ResourceView" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastVerifiedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastVerifiedBy" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "resource" : {
+            "$ref" : "#/components/schemas/ResourceInput"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "sourceId" : {
+            "type" : "string"
+          },
+          "sourceName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "LIVE", "STALE", "RETIRED" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "createdAt", "id", "lastVerifiedAt", "lastVerifiedBy", "resource", "source", "sourceId", "sourceName", "status", "updatedAt", "version" ]
+      },
+      "SearchResult" : {
+        "properties" : {
+          "local" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Listing"
+            },
+            "type" : "array"
+          },
+          "national" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Listing"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "local", "national" ]
       }
     }
   },
@@ -35,6 +563,108 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/resources" : {
+      "post" : {
+        "operationId" : "createResource",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResourceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "admin-resource-controller" ]
+      }
+    },
+    "/api/admin/resources/{id}" : {
+      "put" : {
+        "operationId" : "updateResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminResourceControllerUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-resource-controller" ]
+      }
+    },
+    "/api/admin/resources/{id}/retire" : {
+      "post" : {
+        "operationId" : "retireResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminResourceControllerRetireRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-resource-controller" ]
+      }
+    },
     "/api/me" : {
       "get" : {
         "operationId" : "me",
@@ -51,6 +681,529 @@
           }
         },
         "tags" : [ "me-controller" ]
+      }
+    },
+    "/api/public/categories" : {
+      "get" : {
+        "operationId" : "categories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Category"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-directory-controller" ]
+      }
+    },
+    "/api/public/resources" : {
+      "get" : {
+        "operationId" : "search",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dementiaType",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ALL", "ALZHEIMERS", "LEWY_BODY", "FTD", "VASCULAR", "MIXED", "OTHER" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ORGANIZATION", "SUPPORT_GROUP", "HELPLINE", "PROGRAM", "PROVIDER", "FACILITY", "TRIAL" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "IN_PERSON", "PHONE", "ONLINE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "postalCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "county",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "latitude",
+          "required" : false,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "longitude",
+          "required" : false,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "radiusMiles",
+          "required" : false,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SearchResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-directory-controller" ]
+      }
+    },
+    "/api/public/resources/{id}" : {
+      "get" : {
+        "operationId" : "listing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Listing"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-directory-controller" ]
+      }
+    },
+    "/api/public/resources/{id}/reports" : {
+      "post" : {
+        "operationId" : "reportProblem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProblemReportControllerReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "problem-report-controller" ]
+      }
+    },
+    "/api/review/proposals" : {
+      "get" : {
+        "operationId" : "listProposals",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUPERSEDED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProposedChangesReview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proposal-controller" ]
+      },
+      "post" : {
+        "operationId" : "propose",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposalControllerProposeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposedChangesReview"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "proposal-controller" ]
+      }
+    },
+    "/api/review/proposals/{id}" : {
+      "get" : {
+        "operationId" : "getProposal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposedChangesReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proposal-controller" ]
+      }
+    },
+    "/api/review/proposals/{id}/approve" : {
+      "post" : {
+        "operationId" : "approve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposalControllerApproveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposedChangesReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proposal-controller" ]
+      }
+    },
+    "/api/review/proposals/{id}/reject" : {
+      "post" : {
+        "operationId" : "reject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposalControllerRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposedChangesReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proposal-controller" ]
+      }
+    },
+    "/api/review/reports" : {
+      "get" : {
+        "operationId" : "listReports",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OPEN", "CONFIRMED", "DISMISSED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProblemReportsReport"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "problem-report-controller" ]
+      }
+    },
+    "/api/review/reports/{id}/resolve" : {
+      "post" : {
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProblemReportControllerResolveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemReportsReport"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "problem-report-controller" ]
+      }
+    },
+    "/api/review/resources" : {
+      "get" : {
+        "operationId" : "reviewResources",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DRAFT", "LIVE", "STALE", "RETIRED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResourceView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "review-resource-controller" ]
+      }
+    },
+    "/api/review/resources/{id}" : {
+      "get" : {
+        "operationId" : "reviewResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "review-resource-controller" ]
+      }
+    },
+    "/api/review/resources/{id}/verify" : {
+      "post" : {
+        "operationId" : "verify",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "review-resource-controller" ]
       }
     }
   },

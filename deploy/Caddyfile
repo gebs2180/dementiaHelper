@@ -44,7 +44,13 @@
 		file_server
 	}
 
+	# Search can carry a family's location (latitude, longitude, ZIP) in the query string, and same-origin pages send
+	# their URL as the Referer: log neither, so no location is kept (CLAUDE.md, non-negotiables).
 	log {
 		output stdout
+		format filter {
+			request>uri regexp "\?.*$" "?redacted"
+			request>headers>Referer delete
+		}
 	}
 }
