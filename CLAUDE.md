@@ -1,8 +1,8 @@
-# dementiaHelper: dementia resources in one place
+# Trailmark Care: dementia resources in one place
 
-Working product name: dementiaHelper (to decide). Internal identifiers are `dementiahelper` (package
-`com.dementiahelper`, Gradle, database, containers, GHCR images, `dementiahelper.*` config keys, `DEMENTIAHELPER_*`
-variables) and stay that way if the product is renamed.
+Product name: **Trailmark Care** (repo and working name dementiaHelper). Internal identifiers are `dementiahelper`
+(package `com.dementiahelper`, Gradle, database, containers, GHCR images, `dementiahelper.*` config keys,
+`DEMENTIAHELPER_*` variables) and stay that way; don't rename them to `trailmark`.
 
 Helps people living with dementia and their families find support groups, helplines, clinical trials, providers and
 family-care services in one app. Columbus, Ohio first. Read [docs/brief.md](docs/brief.md) before product decisions
@@ -15,6 +15,10 @@ and [docs/architecture.md](docs/architecture.md) before code.
 
 ## Decisions
 
+- **Product name: Trailmark Care** (Zach, 2026-11-30), picked from a shortlist with a clinician's input. Web and
+  app-store checks found no conflict in caregiving or health; a TRAILMARK mark exists for insurance and financial
+  services (Trailmark Inc., 2017), so get a trademark check on USPTO TSDR or from a lawyer before printing it on
+  handouts. "Dementia" goes in the app-store subtitle, not the icon label.
 - **Pilot market: Columbus, Ohio** (Zach, 2026-11-30). Phone and online resources are listed nationally.
 - **Depth: Lewy body dementia and FTD, on an all-types base** (Zach, 2026-11-30). General resources show for every
   type.
@@ -28,7 +32,8 @@ and [docs/architecture.md](docs/architecture.md) before code.
 
 ## Defaults to confirm (ask before changing; record the answer here)
 
-- Product name and domain.
+- Domain: trailmarkcare.com, .org and .app were all free on 2026-11-30 (Zach registers them). Which one is primary
+  is still open.
 - Freshness windows: support groups 90 days, helplines and programs 180 days (`dementiahelper.review.freshness.*`).
 - LLM for crawler extraction (phase 2): Claude via the Anthropic API.
 - **Listing policy for for-profit providers** (home care franchises, placement advisors): list them, labeled
