@@ -1,0 +1,59 @@
+# dementiaHelper: dementia resources in one place
+
+Working product name: dementiaHelper (to decide). Internal identifiers are `dementiahelper` (package
+`com.dementiahelper`, Gradle, database, containers, GHCR images, `dementiahelper.*` config keys, `DEMENTIAHELPER_*`
+variables) and stay that way if the product is renamed.
+
+Helps people living with dementia and their families find support groups, helplines, clinical trials, providers and
+family-care services in one app. Columbus, Ohio first. Read [docs/brief.md](docs/brief.md) before product decisions
+and [docs/architecture.md](docs/architecture.md) before code.
+
+**Sibling projects:** the stack and infrastructure accounts are Rawmark's (`gebs2180/pokemans`) and Combpatible's
+(`gebs2180/lookmate`). Code is copied from Combpatible, not shared: a fix there doesn't reach here.
+
+**Orchestrating?** Start with [docs/orchestrator-handoff.md](docs/orchestrator-handoff.md).
+
+## Decisions
+
+- **Pilot market: Columbus, Ohio** (Zach, 2026-11-30). Phone and online resources are listed nationally.
+- **Depth: Lewy body dementia and FTD, on an all-types base** (Zach, 2026-11-30). General resources show for every
+  type.
+- **No sign-in for families** (Zach, 2026-11-30). We store nothing about a user's diagnosis or health. Admin and
+  reviewers sign in with Auth0; ADMIN needs MFA.
+- **PWA first; Capacitor for the app stores later** (Zach, 2026-11-30).
+- **Stack: Combpatible's** (Zach, 2026-11-30), with PostGIS in place of pgvector and no photo storage.
+- **Data: a curated database, not live AI search** (Zach, 2026-11-30). Official APIs sync automatically; crawled or
+  LLM-extracted changes wait for human review. See [docs/architecture.md](docs/architecture.md).
+- **Hosting: its own Hetzner server**, same accounts as the sibling projects, its own Auth0 tenant and database.
+
+## Defaults to confirm (ask before changing; record the answer here)
+
+- Product name and domain.
+- Freshness windows: support groups 90 days, helplines and programs 180 days (`dementiahelper.review.freshness.*`).
+- LLM for crawler extraction (phase 2): Claude via the Anthropic API.
+- Whether to contact LBDA, AFTD, the Alzheimer's Association Central Ohio chapter and COAAA about data sharing before
+  or after the pilot launches. Zach sends any outreach himself.
+
+## Working here
+
+- Backend: `cd backend && .\gradlew.bat test`. Web: `cd web && npm.cmd test && npm.cmd run lint && npm.cmd run build`.
+  Docker must be running or the Testcontainers tests are skipped.
+- API changes: `.\gradlew.bat test -Dopenapi.update=true`, then `npm.cmd run api:types` in `web/`. CI checks both.
+- Schema: Flyway migrations in `backend/app/src/main/resources/db/migration`. Never edit a merged one; add `V<n>`.
+- Modules talk through public services only; `ModularityTest` enforces it.
+
+## Non-negotiables
+
+- **No medical advice.** We list and link; we don't diagnose, recommend treatments or rank doctors by quality.
+- **Every listing shows its source and last-verified date**, and has Report a problem.
+- **Nothing AI-generated reaches users without a human reviewer.** No user-facing chatbot.
+- **Help is always one tap away:** 911 and 988 and the main helplines on every page.
+- **No health data about users.** No accounts for families, no location stored, no ads, no third-party trackers.
+- **Accessible for older users:** WCAG 2.2 AA, large tap targets, adjustable text size, plain language (about grade 6),
+  works on slow phones.
+- **Respect sources:** follow robots.txt and terms; prefer partnership over scraping.
+- Personal accounts and infrastructure only.
+
+## Compact instructions
+
+Keep PR numbers, open decisions, file paths and test status.
