@@ -1,6 +1,13 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useEffect, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { NavLink, Route, Routes, useLocation } from 'react-router'
+import { AdminHome } from './admin/AdminHome'
+import { ListingsPage } from './admin/ListingsPage'
+import { ReportsQueue } from './admin/ReportsQueue'
+import { ResourceEditor } from './admin/ResourceEditor'
+import { ReviewQueue } from './admin/ReviewQueue'
+import { StaleListings } from './admin/StaleListings'
+import { MeContext, canReview, isAdmin } from './admin/types'
 import { type Me } from './api'
 import { AuthProvider } from './AuthProvider'
 import { Loading, NotFound } from './ui'
@@ -38,24 +45,16 @@ function AdminShell() {
         </>
       )}
       {isAuthenticated && (
-        <>
-          <p className="who">
-            Signed in as {user?.email ?? user?.name}.{' '}
-            <button type="button" className="link" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
-              Sign out
-            </button>
-          </p>
-          <Routes>
-            <Route path="/admin" element={<AdminHome />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </>
+        <SignedIn
+          who={user?.email ?? user?.name}
+          onSignOut={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+        />
       )}
     </main>
   )
 }
 
-function AdminHome() {
+function SignedIn({ who, onSignOut }: { who: string | undefined; onSignOut: () => void }) {
   const api = useApi()
   const [me, setMe] = useState<Me | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -65,22 +64,77 @@ function AdminHome() {
   }, [api])
 
   return (
-    <>
-      <h1>Admin</h1>
+    <MeContext value={me}>
+      <p className="who">
+        Signed in as {who}.{' '}
+        <button type="button" className="link" onClick={onSignOut}>
+          Sign out
+        </button>
+      </p>
+      {canReview(me) && (
+        <nav className="admin-nav" aria-label="Admin">
+          <ul>
+            <li>
+              <NavLink to="/admin" end>
+                Overview
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/review">Review queue</NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/reports">Problem reports</NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/stale">Stale listings</NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/listings" end>
+                All listings
+              </NavLink>
+            </li>
+            {isAdmin(me) && (
+              <li>
+                <NavLink to="/admin/listings/new">Add a listing</NavLink>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
       {failed && (
-        <p className="error" role="alert">
-          {failed}
-        </p>
+        <>
+          <h1>Admin</h1>
+          <p className="error" role="alert">
+            {failed}
+          </p>
+        </>
       )}
       {!me && !failed && <Loading />}
-      {me && (
-        <>
-          <p>
-            Your access: {me.roles.length ? me.roles.join(', ') : 'none yet'}.
-            {me.claimedRoles.includes('ADMIN') && !me.mfa && ' Admin needs a sign-in with multi-factor authentication.'}
-          </p>
-          <p>The review queue and listing tools come in the next phase.</p>
-        </>
+      {me && !canReview(me) && <NoAccess me={me} />}
+      {me && canReview(me) && (
+        <Routes>
+          <Route path="/admin" element={<AdminHome />} />
+          <Route path="/admin/review" element={<ReviewQueue />} />
+          <Route path="/admin/reports" element={<ReportsQueue />} />
+          <Route path="/admin/stale" element={<StaleListings />} />
+          <Route path="/admin/listings" element={<ListingsPage />} />
+          <Route path="/admin/listings/new" element={<ResourceEditor />} />
+          <Route path="/admin/listings/:id" element={<ResourceEditor />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      )}
+    </MeContext>
+  )
+}
+
+function NoAccess({ me }: { me: Me }) {
+  return (
+    <>
+      <h1>Admin</h1>
+      {me.claimedRoles.includes('ADMIN') && !me.mfa ? (
+        <p>Admin needs a sign-in with multi-factor authentication. Sign out, then sign in again with your second factor.</p>
+      ) : (
+        <p>Your account doesn't have access to the admin pages yet. Ask the admin to give you the reviewer role.</p>
       )}
     </>
   )

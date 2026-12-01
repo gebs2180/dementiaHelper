@@ -20,7 +20,7 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: /Emergency\s+911/ })).toHaveAttribute('href', 'tel:911')
     expect(screen.getByRole('link', { name: /Crisis line\s+988/ })).toHaveAttribute('href', 'tel:988')
     expect(screen.getByRole('link', { name: /Helpline\s+800-272-3900/ })).toHaveAttribute('href', 'tel:+18002723900')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dementia support in one place')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You don't have to figure this out alone.")
   })
 
   it('shows the help numbers on admin pages too, and asks the admin to sign in', async () => {
