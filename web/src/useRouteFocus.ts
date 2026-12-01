@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
 /** Moves focus to the page's heading, so a screen reader announces it. Focusing doesn't scroll: the page says where it is. */
@@ -17,9 +17,15 @@ export function focusHeading() {
 export function useRouteFocus() {
   const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
-  const firstLoad = key === 'default'
+  // Read when the page changes, not watched: a change to the search alone (a filter, "Show more") is the same page,
+  // so it must not scroll to the top or take focus from what the family was using.
+  const how = useRef({ navigationType, firstLoad: key === 'default' })
+  useEffect(() => {
+    how.current = { navigationType, firstLoad: key === 'default' }
+  })
 
   useEffect(() => {
+    const { navigationType, firstLoad } = how.current
     if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0)
     document.title = 'Trailmark Care'
     let focused = firstLoad
@@ -37,5 +43,5 @@ export function useRouteFocus() {
     })
     observer.observe(document.body, { childList: true, subtree: true, characterData: true })
     return () => observer.disconnect()
-  }, [pathname, hash, navigationType, firstLoad])
+  }, [pathname, hash])
 }
