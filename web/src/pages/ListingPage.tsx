@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api'
 import { ReportProblem } from '../components/ReportProblem'
 import { getListing, type Listing } from '../directory'
+import { Listen } from '../listen/Listen'
+import { listingScript, splitSentences } from '../listen/script'
 import {
   OWNERSHIP_LABELS,
   dementiaTypesText,
@@ -61,21 +63,24 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
   const address = streetAddress(l)
   const checked = longDate(l.lastVerifiedAt)
   const types = dementiaTypesText(l.dementiaTypes)
+  const script = useMemo(() => listingScript(l), [l])
+  const summary = l.summary ? <Sentences text={l.summary} /> : null
 
   return (
     <>
       <p className="breadcrumb">
         <Link to="/">← All questions</Link>
       </p>
-      <h1>{l.name}</h1>
-      <ul className="chips" aria-label="What this helps with">
+      <h1 data-read="name">{l.name}</h1>
+      <Listen key={l.id} chunks={script} what={trial ? 'this study' : 'this listing'} />
+      <ul className="chips" aria-label="What this helps with" data-read="categories">
         {l.categories.map((c) => (
           <li key={c.code}>{c.label}</li>
         ))}
       </ul>
 
       {l.mayBeOutOfDate && (
-        <p className="notice">
+        <p className="notice" data-read="notice">
           <b>This listing may be out of date.</b> We haven't checked it in a while. Please call before you go.
         </p>
       )}
@@ -100,7 +105,7 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
         </div>
       )}
       {l.phone && (
-        <p className="big-phone">
+        <p className="big-phone" data-read="phone">
           <a href={telHref(l.phone)}>{l.phone}</a>
         </p>
       )}
@@ -108,14 +113,14 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
       {l.summary &&
         (trial ? (
           <section aria-labelledby="study-says">
-            <h2 id="study-says">What the study says</h2>
-            <p className="muted">These are the study's own words. We don't recommend studies. Talk with your doctor before joining one.</p>
+            <h2 id="study-says" data-read="study-says">What the study says</h2>
+            <p className="muted" data-read="study-note">These are the study's own words. We don't recommend studies. Talk with your doctor before joining one.</p>
             <blockquote className="quote">
-              <p>{l.summary}</p>
+              <p>{summary}</p>
             </blockquote>
           </section>
         ) : (
-          <p className="lead">{l.summary}</p>
+          <p className="lead">{summary}</p>
         ))}
 
       <div className="verified">
@@ -123,42 +128,46 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
         <p>
           {checked ? (
             <>
-              <b>Last checked {checked}.</b>{' '}
+              <b data-read="checked">Last checked {checked}.</b>{' '}
             </>
           ) : (
-            <>Not checked yet. </>
+            <>
+              <span data-read="checked">Not checked yet.</span>{' '}
+            </>
           )}
-          Source:{' '}
-          {recordUrl ? (
-            <a href={recordUrl} target="_blank" rel="noopener noreferrer">
-              {l.source.name}
-            </a>
-          ) : (
-            l.source.name
-          )}
-          .
+          <span data-read="source">
+            Source:{' '}
+            {recordUrl ? (
+              <a href={recordUrl} target="_blank" rel="noopener noreferrer">
+                {l.source.name}
+              </a>
+            ) : (
+              l.source.name
+            )}
+            .
+          </span>
         </p>
       </div>
 
       <dl className="facts">
         {types && (
           <>
-            <dt>Who it's for</dt>
-            <dd>{types}</dd>
+            <dt data-read="types">Who it's for</dt>
+            <dd data-read="types">{types}</dd>
           </>
         )}
-        <dt>How</dt>
-        <dd>{formatsText(l.formats)}</dd>
+        <dt data-read="how">How</dt>
+        <dd data-read="how">{formatsText(l.formats)}</dd>
         {l.hours && (
           <>
-            <dt>When</dt>
-            <dd>{l.hours}</dd>
+            <dt data-read="hours">When</dt>
+            <dd data-read="hours">{l.hours}</dd>
           </>
         )}
         {address && (
           <>
-            <dt>Where</dt>
-            <dd>{address}</dd>
+            <dt data-read="address">Where</dt>
+            <dd data-read="address">{address}</dd>
           </>
         )}
         {l.county && (
@@ -202,4 +211,15 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
       <ReportProblem listingId={l.id} />
     </>
   )
+}
+
+/** Source text in sentence spans, so the sentence being read aloud can be highlighted. Spans change nothing for ARIA. */
+function Sentences({ text }: { text: string }) {
+  // The space between sentences stays outside the spans, so the highlight covers only the sentence.
+  return splitSentences(text).map((s, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span data-read={`summary-${i}`}>{s}</span>
+    </Fragment>
+  ))
 }
