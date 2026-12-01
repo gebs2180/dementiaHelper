@@ -22,7 +22,8 @@ and [docs/architecture.md](docs/architecture.md) before code.
   services (Trailmark Inc., 2017), so get a trademark check on USPTO TSDR or from a lawyer before printing it on
   handouts. "Dementia" goes in the app-store subtitle, not the icon label.
 - **Primary domain: trailmarkcare.org** (Zach, 2026-11-30), registered at Cloudflare.
-- **Pilot market: Columbus, Ohio** (Zach, 2026-11-30). Phone and online resources are listed nationally.
+- **Pilot market: Columbus, Ohio** (Zach, 2026-11-30): the eight COAAA counties (Delaware, Fairfield, Fayette,
+  Franklin, Licking, Madison, Pickaway, Union), as in `Pilot.java`. Phone and online resources are listed nationally.
 - **Depth: Lewy body dementia and FTD, on an all-types base** (Zach, 2026-11-30). General resources show for every
   type.
 - **No sign-in for families** (Zach, 2026-11-30). We store nothing about a user's diagnosis or health. Admin and

@@ -46,8 +46,8 @@ early stage. Designed for tired, stressed people on phones: large type, plain la
 
 ## Pilot scope (Zach, 2026-11-30)
 
-- **Market: Columbus, Ohio**: Franklin and the eight surrounding counties COAAA serves (the handout already reaches
-  Delaware, Licking, Fairfield and Pickaway). Online and phone resources are listed nationally.
+- **Market: Columbus, Ohio**: the eight counties COAAA serves: Delaware, Fairfield, Fayette, Franklin, Licking,
+  Madison, Pickaway and Union (Zach, 2026-11-30). The handout already reaches Delaware, Licking, Fairfield and Pickaway. Online and phone resources are listed nationally.
 - **Depth: Lewy body dementia (incl. Parkinson's disease dementia) and FTD (bvFTD, PPA, PSP, CBS)**, on top of an
   all-types base (general helplines, Alzheimer's resources, Eldercare Locator, caregiver programs) that everyone sees.
 - **No sign-in for families.** We store nothing about a user's diagnosis or health. An optional saved list works
