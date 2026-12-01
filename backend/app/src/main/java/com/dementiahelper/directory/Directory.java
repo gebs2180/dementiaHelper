@@ -56,6 +56,39 @@ public class Directory {
                 .query((rs, n) -> new Category(rs.getString("code"), rs.getString("label"))).list();
     }
 
+    /**
+     * A category families can find something in.
+     *
+     * @param local    listings shown in the default market
+     * @param national listings shown anywhere (no market)
+     */
+    public record CategoryCount(String code, String label, int local, int national) {
+    }
+
+    /**
+     * Categories with at least one listing families can see (live, or stale: stale ones are still shown, marked as
+     * maybe out of date) in the default market or nationally, in the order families see them. Empty ones are left
+     * out so nobody lands on an empty section.
+     */
+    @Transactional(readOnly = true)
+    public List<CategoryCount> categoryCounts() {
+        return jdbc.sql("""
+                        select c.code, c.label,
+                          count(distinct r.id) filter (where r.market = :market) as local,
+                          count(distinct r.id) filter (where r.market is null) as national
+                        from category c
+                        join resource_category rc on rc.category = c.code
+                        join resource r on r.id = rc.resource_id
+                        where r.status in ('LIVE', 'STALE') and (r.market = :market or r.market is null)
+                        group by c.code, c.label, c.sort_order
+                        order by c.sort_order
+                        """)
+                .param("market", defaultMarket)
+                .query((rs, n) -> new CategoryCount(rs.getString("code"), rs.getString("label"), rs.getInt("local"),
+                        rs.getInt("national")))
+                .list();
+    }
+
     Map<String, String> categoryLabels() {
         Map<String, String> labels = new LinkedHashMap<>();
         categories().forEach(c -> labels.put(c.code(), c.label()));
@@ -114,6 +147,16 @@ public class Directory {
     @Transactional
     public ResourceView createLive(String source, String sourceId, ResourceInput input, UUID verifiedBy) {
         return insertLive(source, sourceId, input, verifiedBy, Instant.now());
+    }
+
+    /**
+     * As above, for a proposal whose proposer recorded when they checked it against the source (the seed list): that
+     * check is the listing's last-verified date, so its freshness window counts from then. Never later than now.
+     */
+    @Transactional
+    public ResourceView createLive(String source, String sourceId, ResourceInput input, UUID verifiedBy, Instant verifiedAt) {
+        Instant now = Instant.now();
+        return insertLive(source, sourceId, input, verifiedBy, verifiedAt == null || verifiedAt.isAfter(now) ? now : verifiedAt);
     }
 
     /**
@@ -490,7 +533,7 @@ public class Directory {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
-    private static String likeEscape(String s) {
+    static String likeEscape(String s) {
         return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

@@ -27,25 +27,35 @@ class Search {
     static final double MAX_RADIUS_MILES = 100;
     static final int DEFAULT_LIMIT = 50;
     static final int MAX_LIMIT = 100;
+    static final int MAX_QUERY_LENGTH = 100;
+    static final int MAX_QUERY_WORDS = 8;
+    /** What a name search matches: the name and summary, lower case, without apostrophes. Same as the V8 index. */
+    static final String SEARCH_TEXT = "lower(translate(r.name || ' ' || coalesce(r.summary, ''), '''’', ''))";
 
     /**
-     * @param category     a category code
+     * @param categories   category codes: listings in any of them; empty for all
+     * @param q            words to find in the name or summary, any case, parts of words too ("pro sen"). Used for
+     *                     this one query: never stored or logged
      * @param dementiaType listings for this type, and general ones (ALL)
      * @param postalCode   a five-digit ZIP code to measure distance from
      * @param latitude     with longitude, a place to measure distance from instead of a ZIP code
      * @param radiusMiles  how far from the place to look; default 25, at most 100
      * @param market       the market to search; the pilot market by default
+     * @param limit        how many local listings to return; default 50, at most 100
+     * @param offset       how many local listings to skip, for "Show more"
      */
-    record Query(String category, DementiaType dementiaType, ResourceType type, Format format, String postalCode,
-                 String county, Double latitude, Double longitude, Double radiusMiles, String market, Integer limit) {
+    record Query(List<String> categories, String q, DementiaType dementiaType, ResourceType type, Format format,
+                 String postalCode, String county, Double latitude, Double longitude, Double radiusMiles, String market,
+                 Integer limit, Integer offset) {
     }
 
     /**
      * @param local    listings in the market: nearest first when searching from a place, otherwise by name. Ones
      *                 with no location (a local phone program, say) come last
-     * @param national phone and online listings for anyone, by name
+     * @param localTotal how many local listings match in all, for "12 near 43215" and "Show more"
+     * @param national phone and online listings for anyone, by name (at most 100)
      */
-    record Result(List<Listing> local, List<Listing> national) {
+    record Result(List<Listing> local, int localTotal, List<Listing> national) {
     }
 
     private record Origin(double latitude, double longitude) {
@@ -64,9 +74,14 @@ class Search {
     @Transactional(readOnly = true)
     Result search(Query q) {
         Map<String, String> labels = directory.categoryLabels();
-        if (q.category() != null && !labels.containsKey(q.category())) {
-            throw invalid("There is no category called " + q.category());
+        List<String> categories = q.categories() == null ? List.of()
+                : q.categories().stream().filter(c -> c != null && !c.isBlank()).map(String::trim).distinct().toList();
+        for (String c : categories) {
+            if (!labels.containsKey(c)) {
+                throw invalid("There is no category called " + c);
+            }
         }
+        List<String> words = words(q.q());
         Origin origin = origin(q);
         double radius = q.radiusMiles() == null ? DEFAULT_RADIUS_MILES : q.radiusMiles();
         if (!(radius > 0 && radius <= MAX_RADIUS_MILES)) {
@@ -76,12 +91,21 @@ class Search {
         if (limit < 1 || limit > MAX_LIMIT) {
             throw invalid("limit must be between 1 and " + MAX_LIMIT);
         }
+        int offset = q.offset() == null ? 0 : q.offset();
+        if (offset < 0 || offset > 10_000) {
+            throw invalid("offset must be between 0 and 10000");
+        }
 
         List<String> where = new ArrayList<>(List.of("r.status in ('LIVE', 'STALE')"));
         Map<String, Object> params = new LinkedHashMap<>();
-        if (q.category() != null) {
-            where.add("exists (select 1 from resource_category rc where rc.resource_id = r.id and rc.category = :category)");
-            params.put("category", q.category());
+        if (!categories.isEmpty()) {
+            where.add("exists (select 1 from resource_category rc where rc.resource_id = r.id"
+                    + " and rc.category = any (cast(:categories as text[])))");
+            params.put("categories", categories.toArray(String[]::new));
+        }
+        for (int i = 0; i < words.size(); i++) {
+            where.add(SEARCH_TEXT + " like :word" + i + " escape '\\'");
+            params.put("word" + i, "%" + Directory.likeEscape(words.get(i)) + "%");
         }
         if (q.dementiaType() != null && q.dementiaType() != DementiaType.ALL) {
             // General resources show for every type (CLAUDE.md, decisions).
@@ -125,9 +149,11 @@ class Search {
             order = "distance_miles nulls last, lower(r.name), r.id";
         }
         boolean withDistance = origin != null;
+        int localTotal = jdbc.sql("select count(*) from resource r where " + String.join(" and ", localWhere))
+                .params(localParams).query(Integer.class).single();
         List<Listing> local = jdbc.sql(select + " where " + String.join(" and ", localWhere) + " order by " + order
-                        + " limit :limit")
-                .params(localParams).param("limit", limit)
+                        + " limit :limit offset :offset")
+                .params(localParams).param("limit", limit).param("offset", offset)
                 .query((rs, n) -> {
                     Double miles = null;
                     if (withDistance) {
@@ -136,7 +162,27 @@ class Search {
                     }
                     return ResourceRows.listing(ResourceRows.view(rs), labels, miles);
                 }).list();
-        return new Result(local, national);
+        return new Result(local, localTotal, national);
+    }
+
+    /**
+     * The words of a name search, lower case, apostrophes dropped ("Alzheimer's" finds "Alzheimers"). Empty for no
+     * search. 400 if it is too long, so nobody can send a huge pattern.
+     */
+    static List<String> words(String q) {
+        if (q == null || q.isBlank()) {
+            return List.of();
+        }
+        if (q.length() > MAX_QUERY_LENGTH) {
+            throw invalid("Search by name takes at most " + MAX_QUERY_LENGTH + " letters");
+        }
+        List<String> words = java.util.Arrays.stream(q.toLowerCase(java.util.Locale.ROOT).replace("'", "").replace("’", "")
+                        .split("[\\s,;:.()\"]+"))
+                .filter(w -> !w.isBlank()).distinct().toList();
+        if (words.size() > MAX_QUERY_WORDS) {
+            throw invalid("Search by name takes at most " + MAX_QUERY_WORDS + " words");
+        }
+        return words;
     }
 
     private Origin origin(Query q) {

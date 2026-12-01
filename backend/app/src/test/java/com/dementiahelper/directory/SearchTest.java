@@ -184,4 +184,74 @@ class SearchTest {
         mvc.perform(get("/api/public/resources/" + draft)).andExpect(status().isNotFound());
         mvc.perform(get("/api/public/resources/" + retired.id())).andExpect(status().isNotFound());
     }
+
+    @Test
+    void findsByPartOfTheNameOrSummaryInAnyCaseAndPagesTheResults() throws Exception {
+        directory.createLive(Directory.HAND_SOURCE, UUID.randomUUID().toString(), TestListings.with(
+                TestListings.place(ResourceType.PROGRAM, "Test Pro Seniors Legal Aid", "legal", List.of(DementiaType.ALL),
+                        List.of(Format.IN_PERSON), market, null, null, null, null), "Free legal help for older adults"), null);
+        add(ResourceType.PROGRAM, "Test O’Brien Caregiver Center", "respite", List.of(DementiaType.ALL),
+                List.of(Format.IN_PERSON), market, null, null);
+        add(ResourceType.PROGRAM, "Test Other Program", "respite", List.of(DementiaType.ALL),
+                List.of(Format.IN_PERSON), market, null, null);
+
+        assertThat(names(search(get("/api/public/resources").param("market", market).param("q", "pro sen")).get("local")))
+                .containsExactly("Test Pro Seniors Legal Aid");
+        assertThat(names(search(get("/api/public/resources").param("market", market).param("q", "PRO SENIORS")).get("local")))
+                .containsExactly("Test Pro Seniors Legal Aid");
+        assertThat(names(search(get("/api/public/resources").param("market", market).param("q", "older ADULTS")).get("local")))
+                .containsExactly("Test Pro Seniors Legal Aid");
+        assertThat(names(search(get("/api/public/resources").param("market", market).param("q", "o'brien")).get("local")))
+                .containsExactly("Test O’Brien Caregiver Center");
+        assertThat(names(search(get("/api/public/resources").param("market", market).param("q", "obrien")).get("local")))
+                .containsExactly("Test O’Brien Caregiver Center");
+        // Wildcards are taken literally.
+        assertThat(search(get("/api/public/resources").param("market", market).param("q", "%_")).get("local")).isEmpty();
+        mvc.perform(get("/api/public/resources").param("q", "x".repeat(101))).andExpect(status().isBadRequest());
+
+        // Several categories at once, a page at a time, with the total.
+        JsonNode first = search(get("/api/public/resources").param("market", market)
+                .param("category", "legal").param("category", "respite").param("limit", "2"));
+        assertThat(first.get("localTotal").asInt()).isEqualTo(3);
+        assertThat(names(first.get("local"))).containsExactly("Test O’Brien Caregiver Center", "Test Other Program");
+        JsonNode second = search(get("/api/public/resources").param("market", market)
+                .param("category", "legal").param("category", "respite").param("limit", "2").param("offset", "2"));
+        assertThat(names(second.get("local"))).containsExactly("Test Pro Seniors Legal Aid");
+        assertThat(second.get("localTotal").asInt()).isEqualTo(3);
+    }
+
+    @Test
+    void categoryCountsLeaveOutCategoriesWithNothingFamiliesCanSee() throws Exception {
+        String code = "test_" + UUID.randomUUID().toString().substring(0, 8).replace("-", "");
+        jdbc.sql("insert into category (code, label, sort_order) values (:code, 'Test Category', "
+                        + "(select max(sort_order) + 1 from category))")
+                .param("code", code).update();
+        try {
+            add(ResourceType.PROGRAM, "Test Elsewhere Program", code, List.of(DementiaType.ALL),
+                    List.of(Format.IN_PERSON), market, null, null);
+            assertThat(counts()).doesNotContainKey(code);
+
+            ResourceView national = add(ResourceType.HELPLINE, "Test Category Line", code, List.of(DementiaType.ALL),
+                    List.of(Format.PHONE), null, null, null);
+            ResourceView local = add(ResourceType.PROGRAM, "Test Local Program", code, List.of(DementiaType.ALL),
+                    List.of(Format.IN_PERSON), "columbus-oh", null, null);
+            JsonNode count = counts().get(code);
+            assertThat(count.get("local").asInt()).isEqualTo(1);
+            assertThat(count.get("national").asInt()).isEqualTo(1);
+            assertThat(count.get("label").asString()).isEqualTo("Test Category");
+
+            directory.retire(national.id(), national.version());
+            directory.retire(local.id(), local.version());
+            assertThat(counts()).doesNotContainKey(code);
+        } finally {
+            jdbc.sql("delete from resource_category where category = :code").param("code", code).update();
+            jdbc.sql("delete from category where code = :code").param("code", code).update();
+        }
+    }
+
+    private java.util.Map<String, JsonNode> counts() throws Exception {
+        java.util.Map<String, JsonNode> byCode = new java.util.HashMap<>();
+        search(get("/api/public/category-counts")).forEach(n -> byCode.put(n.get("code").asString(), n));
+        return byCode;
+    }
 }

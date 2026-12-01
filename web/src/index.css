@@ -463,6 +463,36 @@ legend {
   padding-top: 1.5rem;
 }
 
+/* The name field takes a whole row; ZIP and county share the next one. */
+.place-search .name-field {
+  flex-basis: 100%;
+}
+
+.place-search .name-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.place-search .name-field .hint {
+  margin-top: 0.35rem;
+}
+
+/* Filters in plain words: one column on a phone, side by side when there is room. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+
+.filters select {
+  width: 100%;
+}
+
+.count {
+  font-weight: 600;
+}
+
 /* Listing cards. */
 .cards {
   display: grid;

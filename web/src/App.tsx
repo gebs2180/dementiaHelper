@@ -5,6 +5,7 @@ import { AboutPage } from './pages/AboutPage'
 import { HomePage } from './pages/HomePage'
 import { ListingPage } from './pages/ListingPage'
 import { NeedPage } from './pages/NeedPage'
+import { SearchPage } from './pages/SearchPage'
 import { TextSize } from './TextSize'
 import { Loading, NotFound } from './ui'
 import { useRouteFocus } from './useRouteFocus'
@@ -66,6 +67,7 @@ function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/help/:need" element={<NeedPage />} />
+              <Route path="/search" element={<SearchPage />} />
               <Route path="/listing/:id" element={<ListingPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="*" element={<NotFound />} />

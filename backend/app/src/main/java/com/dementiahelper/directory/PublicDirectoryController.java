@@ -27,10 +27,20 @@ class PublicDirectoryController {
         return directory.categories();
     }
 
-    /** Search; see {@link Search.Query} for the parameters. */
+    /**
+     * Categories that have at least one listing families can see, in the default market or nationally, with how many.
+     * The home page and the need pages use it to leave out empty sections.
+     */
+    @GetMapping("/api/public/category-counts")
+    List<Directory.CategoryCount> categoryCounts() {
+        return directory.categoryCounts();
+    }
+
+    /** Search; see {@link Search.Query} for the parameters. {@code category} may be given more than once. */
     @GetMapping("/api/public/resources")
     Search.Result search(
-            @RequestParam(required = false) String category,
+            @RequestParam(required = false) List<String> category,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) DementiaType dementiaType,
             @RequestParam(required = false) ResourceType type,
             @RequestParam(required = false) Format format,
@@ -40,9 +50,10 @@ class PublicDirectoryController {
             @RequestParam(required = false) Double longitude,
             @RequestParam(required = false) Double radiusMiles,
             @RequestParam(required = false) String market,
-            @RequestParam(required = false) Integer limit) {
-        return search.search(new Search.Query(category, dementiaType, type, format, postalCode, county, latitude, longitude,
-                radiusMiles, market, limit));
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return search.search(new Search.Query(category, q, dementiaType, type, format, postalCode, county, latitude,
+                longitude, radiusMiles, market, limit, offset));
     }
 
     @GetMapping("/api/public/resources/{id}")
