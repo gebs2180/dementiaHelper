@@ -36,13 +36,14 @@ class Search {
      * @param categories   category codes: listings in any of them; empty for all
      * @param q            words to find in the name or summary, any case, parts of words too ("pro sen"). Used for
      *                     this one query: never stored or logged
-     * @param dementiaType listings for this type, and general ones (ALL)
+     * @param dementiaType listings for this type, and general ones (ALL). The ones tagged for this type come first,
+     *                     so a family looking for Lewy body help sees it before the general list
      * @param postalCode   a five-digit ZIP code to measure distance from
      * @param latitude     with longitude, a place to measure distance from instead of a ZIP code
      * @param radiusMiles  how far from the place to look; default 25, at most 100
      * @param market       the market to search; the pilot market by default
      * @param limit        how many local listings to return; default 50, at most 100
-     * @param offset       how many local listings to skip, for "Show more"
+     * @param offset       how many local listings to skip, for the next page
      */
     record Query(List<String> categories, String q, DementiaType dementiaType, ResourceType type, Format format,
                  String postalCode, String county, Double latitude, Double longitude, Double radiusMiles, String market,
@@ -52,10 +53,13 @@ class Search {
     /**
      * @param local    listings in the market: nearest first when searching from a place, otherwise by name. Ones
      *                 with no location (a local phone program, say) come last
-     * @param localTotal how many local listings match in all, for "12 near 43215" and "Show more"
-     * @param national phone and online listings for anyone, by name (at most 100)
+     * @param localTotal how many local listings match in all, for "12 near 43215" and the page numbers
+     * @param localForType how many of those are tagged for the dementia type searched for; they come first. 0 without
+     *                 a type
+     * @param national phone and online listings for anyone, by name (at most 100); with a dementia type, the ones
+     *                 tagged for it first
      */
-    record Result(List<Listing> local, int localTotal, List<Listing> national) {
+    record Result(List<Listing> local, int localTotal, int localForType, List<Listing> national) {
     }
 
     private record Origin(double latitude, double longitude) {
@@ -107,10 +111,16 @@ class Search {
             where.add(SEARCH_TEXT + " like :word" + i + " escape '\\'");
             params.put("word" + i, "%" + Directory.likeEscape(words.get(i)) + "%");
         }
-        if (q.dementiaType() != null && q.dementiaType() != DementiaType.ALL) {
+        boolean byType = q.dementiaType() != null && q.dementiaType() != DementiaType.ALL;
+        // Listings tagged for the type come before the general ones (Zach, 2026-11-30): nearly everything is general,
+        // so without this the list looks the same whichever type is chosen.
+        String typeFirst = "";
+        if (byType) {
             // General resources show for every type (CLAUDE.md, decisions).
             where.add("r.dementia_types && cast(:dementiaTypes as text[])");
             params.put("dementiaTypes", new String[] {DementiaType.ALL.name(), q.dementiaType().name()});
+            params.put("dementiaType", q.dementiaType().name());
+            typeFirst = "(:dementiaType <> all (r.dementia_types)), ";
         }
         if (q.type() != null) {
             where.add("r.type = :type");
@@ -124,7 +134,7 @@ class Search {
         List<String> nationalWhere = new ArrayList<>(where);
         nationalWhere.add("r.market is null");
         List<Listing> national = jdbc.sql(ResourceRows.SELECT + " where " + String.join(" and ", nationalWhere)
-                        + " order by lower(r.name), r.id limit :limit")
+                        + " order by " + typeFirst + "lower(r.name), r.id limit :limit")
                 .params(params).param("limit", MAX_LIMIT)
                 .query((rs, n) -> ResourceRows.listing(ResourceRows.view(rs), labels, null)).list();
 
@@ -149,9 +159,11 @@ class Search {
             order = "distance_miles nulls last, lower(r.name), r.id";
         }
         boolean withDistance = origin != null;
-        int localTotal = jdbc.sql("select count(*) from resource r where " + String.join(" and ", localWhere))
-                .params(localParams).query(Integer.class).single();
-        List<Listing> local = jdbc.sql(select + " where " + String.join(" and ", localWhere) + " order by " + order
+        String forType = byType ? "count(*) filter (where :dementiaType = any (r.dementia_types))" : "0";
+        int[] totals = jdbc.sql("select count(*) as total, " + forType + " as for_type from resource r where "
+                        + String.join(" and ", localWhere))
+                .params(localParams).query((rs, n) -> new int[] {rs.getInt("total"), rs.getInt("for_type")}).single();
+        List<Listing> local = jdbc.sql(select + " where " + String.join(" and ", localWhere) + " order by " + typeFirst + order
                         + " limit :limit offset :offset")
                 .params(localParams).param("limit", limit).param("offset", offset)
                 .query((rs, n) -> {
@@ -162,7 +174,7 @@ class Search {
                     }
                     return ResourceRows.listing(ResourceRows.view(rs), labels, miles);
                 }).list();
-        return new Result(local, localTotal, national);
+        return new Result(local, totals[0], totals[1], national);
     }
 
     /**

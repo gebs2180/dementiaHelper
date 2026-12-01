@@ -590,6 +590,10 @@
             },
             "type" : "array"
           },
+          "localForType" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "localTotal" : {
             "format" : "int32",
             "type" : "integer"
@@ -601,7 +605,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "local", "localTotal", "national" ]
+        "required" : [ "local", "localForType", "localTotal", "national" ]
       },
       "SeedImportResult" : {
         "properties" : {

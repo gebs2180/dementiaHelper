@@ -54,8 +54,11 @@ export type Category = Schemas['Category']
 export function isTrial(listing: Pick<Listing, 'categories'>) {
   return listing.categories.some((c) => c.code === 'clinical_trial')
 }
-/** localTotal: how many local listings match in all; local holds one page of them, nearest first. */
-export type SearchResult = { local: Listing[]; localTotal: number; national: Listing[] }
+/**
+ * localTotal: how many local listings match in all; local holds one page of them, nearest first. With a dementia type,
+ * the localForType listings tagged for it come first, and national ones tagged for it come first too.
+ */
+export type SearchResult = { local: Listing[]; localTotal: number; localForType: number; national: Listing[] }
 /** How many listings families can see in a category: in the pilot market, and national (phone and online). */
 export type CategoryCount = Schemas['DirectoryCategoryCount']
 type SearchQuery = NonNullable<operations['search']['parameters']['query']>

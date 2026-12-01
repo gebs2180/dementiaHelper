@@ -3,14 +3,24 @@ import type { Listing } from '../directory'
 import { formatsText, miles, shortDate, telHref } from '../format'
 
 /** One listing in a list: name, what it is, how far, and when we last checked it. */
-export function ListingCard({ listing, trial = false }: { listing: Listing; trial?: boolean }) {
+export function ListingCard({
+  listing,
+  trial = false,
+  level = 3,
+}: {
+  listing: Listing
+  trial?: boolean
+  /** The heading level of the name: 4 when the list has its own headings ("For Lewy body dementia"). */
+  level?: 3 | 4
+}) {
+  const Name = `h${level}` as const
   const distance = miles(listing.distanceMiles)
   const checked = shortDate(listing.lastVerifiedAt)
   return (
     <li className="card">
-      <h3>
+      <Name>
         <Link to={`/listing/${listing.id}`}>{listing.name}</Link>
-      </h3>
+      </Name>
       {listing.summary &&
         (trial ? (
           <p>

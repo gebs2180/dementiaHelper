@@ -29,7 +29,7 @@ export function SearchForm({ place = true, serverError }: { place?: boolean; ser
     e.preventDefault()
     const z = zip.trim()
     const next = new URLSearchParams(params)
-    for (const name of ['q', 'zip', 'county', 'show']) next.delete(name)
+    for (const name of ['q', 'zip', 'county', 'page']) next.delete(name)
     if (q.trim()) next.set('q', q.trim())
     if (z) {
       if (!/^\d{5}$/.test(z)) {

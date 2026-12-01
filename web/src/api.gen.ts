@@ -566,6 +566,8 @@ export interface components {
         SearchResult: {
             local: components["schemas"]["Listing"][];
             /** Format: int32 */
+            localForType: number;
+            /** Format: int32 */
             localTotal: number;
             national: components["schemas"]["Listing"][];
         };

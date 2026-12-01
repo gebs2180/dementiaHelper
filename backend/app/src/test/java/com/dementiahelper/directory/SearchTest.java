@@ -84,9 +84,37 @@ class SearchTest {
         // General resources show for every type (CLAUDE.md, decisions).
         assertThat(names(lbd.get("local"))).containsExactlyInAnyOrder("Test LBD Group", "Test All Types Group");
 
+        assertThat(lbd.get("localForType").asInt()).isEqualTo(1);
+
         JsonNode county = search(get("/api/public/resources").param("market", market).param("county", "Test County"));
         assertThat(names(county.get("local"))).containsExactlyInAnyOrder("Test LBD Group", "Test FTD Group",
                 "Test Respite Provider");
+    }
+
+    @Test
+    void listingsForTheChosenDementiaTypeComeBeforeGeneralOnesAndPageInThatOrder() throws Exception {
+        add(ResourceType.SUPPORT_GROUP, "Test A General Group", "support_group", List.of(DementiaType.ALL),
+                List.of(Format.IN_PERSON), market, null, null);
+        add(ResourceType.SUPPORT_GROUP, "Test B General Group", "support_group", List.of(DementiaType.ALL),
+                List.of(Format.IN_PERSON), market, null, null);
+        add(ResourceType.SUPPORT_GROUP, "Test Z LBD Group", "support_group",
+                List.of(DementiaType.ALZHEIMERS, DementiaType.LEWY_BODY), List.of(Format.IN_PERSON), market, null, null);
+        add(ResourceType.SUPPORT_GROUP, "Test Y FTD Group", "support_group", List.of(DementiaType.FTD),
+                List.of(Format.IN_PERSON), market, null, null);
+
+        JsonNode all = search(get("/api/public/resources").param("market", market).param("dementiaType", "LEWY_BODY"));
+        assertThat(names(all.get("local")))
+                .containsExactly("Test Z LBD Group", "Test A General Group", "Test B General Group");
+        assertThat(all.get("localTotal").asInt()).isEqualTo(3);
+        assertThat(all.get("localForType").asInt()).isEqualTo(1);
+
+        JsonNode second = search(get("/api/public/resources").param("market", market).param("dementiaType", "LEWY_BODY")
+                .param("limit", "2").param("offset", "2"));
+        assertThat(names(second.get("local"))).containsExactly("Test B General Group");
+
+        JsonNode noType = search(get("/api/public/resources").param("market", market));
+        assertThat(names(noType.get("local")).getFirst()).isEqualTo("Test A General Group");
+        assertThat(noType.get("localForType").asInt()).isZero();
     }
 
     @Test
