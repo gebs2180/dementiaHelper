@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { getCategories } from '../directory'
 import { shortDate, webUrl } from '../format'
 import { useApi } from '../useApi'
 import { Loading } from '../ui'
@@ -15,6 +16,15 @@ export function ReviewQueue() {
   const [items, setItems] = useState<ProposalReview[] | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  // Category names for the table; if they don't load, the codes show instead.
+  const [categories, setCategories] = useState<ReadonlyMap<string, string>>(new Map())
+
+  useEffect(() => {
+    getCategories().then(
+      (list) => setCategories(new Map(list.map((c) => [c.code, c.label]))),
+      () => {},
+    )
+  }, [])
 
   useEffect(() => {
     api<ProposalReview[]>('GET', '/api/review/proposals?status=PENDING&limit=100').then(setItems, (e: Error) =>
@@ -46,7 +56,7 @@ export function ReviewQueue() {
       {items && items.length > 0 && (
         <ul className="cards">
           {items.map((r) => (
-            <ProposalItem key={r.proposal.id} review={r} onDone={done} />
+            <ProposalItem key={r.proposal.id} review={r} categories={categories} onDone={done} />
           ))}
         </ul>
       )}
@@ -56,7 +66,15 @@ export function ReviewQueue() {
 
 const KIND_TEXT = { CREATE: 'New listing', UPDATE: 'Change to a listing', RETIRE: 'Remove a listing' } as const
 
-function ProposalItem({ review, onDone }: { review: ProposalReview; onDone: (r: ProposalReview, text: string) => void }) {
+function ProposalItem({
+  review,
+  categories,
+  onDone,
+}: {
+  review: ProposalReview
+  categories: ReadonlyMap<string, string>
+  onDone: (r: ProposalReview, text: string) => void
+}) {
   const api = useApi()
   const { proposal: p, current } = review
   const [note, setNote] = useState('')
@@ -128,8 +146,8 @@ function ProposalItem({ review, onDone }: { review: ProposalReview; onDone: (r: 
               {fields.map((f) => (
                 <tr key={f}>
                   <th scope="row">{fieldLabel(f)}</th>
-                  {p.kind === 'UPDATE' && <td>{fieldText(current?.resource[f as keyof ResourceInput])}</td>}
-                  <td>{fieldText(p.proposed?.[f as keyof ResourceInput])}</td>
+                  {p.kind === 'UPDATE' && <td>{fieldText(current?.resource[f as keyof ResourceInput], f, categories)}</td>}
+                  <td>{fieldText(p.proposed?.[f as keyof ResourceInput], f, categories)}</td>
                 </tr>
               ))}
             </tbody>
