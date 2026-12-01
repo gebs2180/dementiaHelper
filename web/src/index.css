@@ -20,6 +20,7 @@
   --warn-line: #b8621b;
   --error: #a4161a;
   --focus: #f2a900;
+  --reading: #ffe98a;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   /* Room under the page for the help bar fixed to the bottom of the screen. */
   --helpbar-space: calc(4.5rem + env(safe-area-inset-bottom, 0px));
@@ -47,6 +48,7 @@
     --warn-bg: #3a2c17;
     --warn-line: #e39a5a;
     --error: #ff8a80;
+    --reading: #4d3f10;
   }
 }
 
@@ -751,6 +753,60 @@ legend {
   display: block;
   font-size: 1.8rem;
   font-family: var(--serif);
+}
+
+/* Listen: reads the page aloud. The sentence being read gets a highlighter-pen background, as a style only. */
+.listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+.listen-controls,
+.listen-speed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.listen-main {
+  min-width: 9rem;
+  min-height: 3.5rem;
+}
+
+.listen-speed {
+  align-items: center;
+}
+
+.listen-speed-label {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.listen-speed button {
+  padding-inline: 0.9rem;
+}
+
+.listen-speed button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+[data-read] {
+  scroll-margin: 1rem 0 calc(var(--helpbar-space) + 1rem);
+}
+
+main [data-reading],
+main .questions a[data-reading] {
+  color: var(--fg);
+  background: var(--reading);
+  border-color: var(--mark);
+  box-shadow: 0 0 0 0.2rem var(--reading);
+  border-radius: 0.2rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 @media (prefers-reduced-motion: no-preference) {
