@@ -114,6 +114,7 @@ function ProposalItem({
         <span>Proposed {shortDate(p.createdAt)}</span>
         {p.source && <span>From {p.source}</span>}
         {p.extractedBy && <span>Extracted by {p.extractedBy}</span>}
+        {p.verifiedAt && <span>Checked against the source {shortDate(p.verifiedAt)}</span>}
         {current && (current.status === 'LIVE' || current.status === 'STALE') && (
           <Link to={`/listing/${current.id}`}>Public page</Link>
         )}
