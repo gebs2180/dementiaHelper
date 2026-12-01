@@ -50,10 +50,11 @@ public class ProposedChanges {
      * @param extractedBy the model that extracted it, when an LLM did
      * @param proposedBy  the person who proposed it; null when it came from a source
      * @param baseVersion the listing's version when proposed; null for CREATE
+     * @param verifiedAt  when the proposer checked it against its source page (the seed list); null if not recorded
      */
     public record Proposal(UUID id, Kind kind, UUID resourceId, String source, String sourceId, ResourceInput proposed,
                            String extractedBy, UUID proposedBy, String proposalNote, Long baseVersion, Status status,
-                           Instant createdAt, UUID reviewedBy, Instant reviewedAt, String reviewNote) {
+                           Instant createdAt, UUID reviewedBy, Instant reviewedAt, String reviewNote, Instant verifiedAt) {
     }
 
     /**
@@ -90,13 +91,13 @@ public class ProposedChanges {
                     throw invalid("A new listing has no resourceId");
                 }
                 yield insert(kind, null, Directory.HAND_SOURCE, UUID.randomUUID().toString(), null, required(input), null,
-                        proposedBy, note, null);
+                        proposedBy, note, null, null);
             }
             case UPDATE, RETIRE -> {
                 ResourceView current = changeable(resourceId);
                 ResourceInput proposed = kind == Kind.UPDATE ? required(input) : current.resource();
                 yield insert(kind, current.id(), current.source(), current.sourceId(), null, proposed, null, proposedBy,
-                        note, current.version());
+                        note, current.version(), null);
             }
         };
     }
@@ -122,14 +123,36 @@ public class ProposedChanges {
             if (directory.hasListing(source, sourceId)) {
                 throw invalid("This source record already has a listing: propose an UPDATE");
             }
-            return insert(kind, null, source, sourceId, syncRunId, required(input), extractedBy, null, note, null);
+            return insert(kind, null, source, sourceId, syncRunId, required(input), extractedBy, null, note, null, null);
         }
         ResourceView current = changeable(resourceId);
         if (!current.source().equals(source) || !current.sourceId().equals(sourceId)) {
             throw invalid("The listing came from a different source record");
         }
         ResourceInput proposed = kind == Kind.UPDATE ? required(input) : current.resource();
-        return insert(kind, current.id(), source, sourceId, syncRunId, proposed, extractedBy, null, note, current.version());
+        return insert(kind, current.id(), source, sourceId, syncRunId, proposed, extractedBy, null, note, current.version(),
+                null);
+    }
+
+    /**
+     * A source proposes a new listing that its proposer checked by hand against a source page on {@code verifiedAt}
+     * (the seed list, for the ingest module). It still waits for a reviewer like any other source's proposal.
+     */
+    @Transactional
+    public Proposal proposeCreateFromSource(String source, String sourceId, ResourceInput input, String note,
+                                            Instant verifiedAt) {
+        if (directory.hasListing(source, sourceId)) {
+            throw invalid("This source record already has a listing: propose an UPDATE");
+        }
+        return insert(Kind.CREATE, null, source, sourceId, null, required(input), null, null, note, null, verifiedAt);
+    }
+
+    /** Every change a source proposed for one of its records, newest first: for a re-import deciding what to do. */
+    @Transactional(readOnly = true)
+    public List<Proposal> fromSourceRecord(String source, String sourceId) {
+        return jdbc.sql("select * from proposed_change where source = :source and source_id = :sourceId order by created_at desc, id")
+                .param("source", source).param("sourceId", sourceId)
+                .query((rs, n) -> proposal(rs)).list();
     }
 
     /**
@@ -212,7 +235,7 @@ public class ProposedChanges {
         // Claim it first: a second approval of the same change waits on this row and then finds it decided.
         decide(p, Status.APPROVED, note, reviewer);
         UUID resourceId = switch (p.kind()) {
-            case CREATE -> directory.createLive(p.source(), p.sourceId(), p.proposed(), reviewer).id();
+            case CREATE -> directory.createLive(p.source(), p.sourceId(), p.proposed(), reviewer, p.verifiedAt()).id();
             case UPDATE -> directory.update(p.resourceId(), resourceVersion, p.proposed(), true, reviewer).id();
             case RETIRE -> directory.retire(p.resourceId(), resourceVersion).id();
         };
@@ -251,7 +274,8 @@ public class ProposedChanges {
     }
 
     private Proposal insert(Kind kind, UUID resourceId, String source, String sourceId, UUID syncRunId,
-                            ResourceInput input, String extractedBy, UUID proposedBy, String note, Long baseVersion) {
+                            ResourceInput input, String extractedBy, UUID proposedBy, String note, Long baseVersion,
+                            Instant verifiedAt) {
         if (note != null && note.length() > 1000) {
             throw invalid("note: at most 1000 characters");
         }
@@ -266,9 +290,9 @@ public class ProposedChanges {
         UUID id = UUID.randomUUID();
         jdbc.sql("""
                         insert into proposed_change (id, kind, resource_id, source, source_id, sync_run_id, proposed,
-                          extracted_by, status, created_at, proposed_by, proposal_note, base_version)
+                          extracted_by, status, created_at, proposed_by, proposal_note, base_version, verified_at)
                         values (:id, :kind, :resourceId, :source, :sourceId, :syncRunId, cast(:proposed as jsonb),
-                          :extractedBy, 'PENDING', :now, :proposedBy, :note, :baseVersion)
+                          :extractedBy, 'PENDING', :now, :proposedBy, :note, :baseVersion, :verifiedAt)
                         """)
                 .param("id", id)
                 .param("kind", kind.name())
@@ -282,6 +306,7 @@ public class ProposedChanges {
                 .param("proposedBy", proposedBy, Types.OTHER)
                 .param("note", blankToNull(note), Types.VARCHAR)
                 .param("baseVersion", baseVersion, Types.BIGINT)
+                .param("verifiedAt", verifiedAt == null ? null : Timestamp.from(verifiedAt), Types.TIMESTAMP)
                 .update();
         return find(id);
     }
@@ -347,7 +372,8 @@ public class ProposedChanges {
                 instant(rs, "created_at"),
                 rs.getObject("reviewed_by", UUID.class),
                 instant(rs, "reviewed_at"),
-                rs.getString("review_note"));
+                rs.getString("review_note"),
+                instant(rs, "verified_at"));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

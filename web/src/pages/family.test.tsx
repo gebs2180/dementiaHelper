@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import App from '../App'
 import { respond } from '../test/auth0'
+import type { Listing } from '../directory'
+import { axeViolations } from '../test/axe'
 import { bodyOf, listing, stubApi } from '../test/fixtures'
 
 function renderAt(path: string) {
@@ -14,27 +16,127 @@ function renderAt(path: string) {
   )
 }
 
+const COUNTS = [
+  { code: 'support_group', label: 'Support groups', local: 3, national: 1 },
+  { code: 'care_consultation', label: 'Care consultation', local: 2, national: 0 },
+  { code: 'home_care', label: 'Home care', local: 40, national: 0 },
+]
+
+function page(local: Listing[], localTotal = local.length, national: Listing[] = []) {
+  return { local, localTotal, national }
+}
+
+/** Shows the address bar, so a test can check what Back would come back to. */
+function Address() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="address">{pathname + search}</output>
+}
+
+function renderWithAddress(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+      <Address />
+    </MemoryRouter>,
+  )
+}
+
 describe('home page', () => {
   it('starts from the family’s questions', () => {
+    stubApi({ 'GET /api/public/category-counts': COUNTS })
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You don't have to figure this out alone.")
     expect(screen.getByRole('link', { name: /support group/i })).toHaveAttribute('href', '/help/support-groups')
     expect(screen.getByRole('link', { name: /About Trailmark Care|How we check/i })).toBeInTheDocument()
   })
+
+  it('leaves out questions with nothing to show yet, and keeps phone and online help when it has some', async () => {
+    stubApi({ 'GET /api/public/category-counts': COUNTS })
+    renderAt('/')
+    await waitFor(() => expect(screen.queryByRole('link', { name: /legal papers/ })).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: /help at home/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /call or find online/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Learning and research' })).not.toBeInTheDocument()
+  })
+
+  it('has no accessibility problems axe can find', async () => {
+    stubApi({ 'GET /api/public/category-counts': COUNTS })
+    renderAt('/')
+    await waitFor(() => expect(screen.queryByRole('link', { name: /legal papers/ })).not.toBeInTheDocument())
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows every question if the counts can’t load', async () => {
+    const fetchMock = stubApi({ 'GET /api/public/category-counts': () => respond(500, { detail: 'Test failure' }) })
+    renderAt('/')
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(screen.getByRole('link', { name: /legal papers/ })).toBeInTheDocument()
+  })
+
+  it('searches by name from the home page', async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'p', name: 'Test Pro Helpers' })]),
+    })
+    renderWithAddress('/')
+    await user.type(screen.getByRole('searchbox', { name: /Know the name/ }), 'pro help')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(await screen.findByRole('heading', { level: 3, name: 'Test Pro Helpers' })).toBeInTheDocument()
+    expect(screen.getByTestId('address')).toHaveTextContent('/search?q=pro+help')
+    const search = fetchMock.mock.calls.map(([url]) => String(url)).find((u) => u.includes('/resources?'))!
+    expect(new URL(search, 'http://localhost').searchParams.get('q')).toBe('pro help')
+  })
+})
+
+describe('search page', () => {
+  it('finds listings by name and has no accessibility problems axe can find', async () => {
+    const fetchMock = stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'p', name: 'Test Pro Helpers' })]),
+    })
+    renderAt('/search?q=pro')
+    expect(await screen.findByRole('heading', { level: 3, name: 'Test Pro Helpers' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: /Name or words/ })).toHaveValue('pro')
+    const search = fetchMock.mock.calls.map(([url]) => String(url)).find((u) => u.includes('/resources?'))!
+    expect(new URL(search, 'http://localhost').searchParams.getAll('category')).toEqual([])
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toBeInTheDocument())
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows a research study in its own words, without a call button, even outside the studies page', async () => {
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([
+        listing({
+          id: 't1',
+          type: 'TRIAL',
+          name: 'Test Memory Study',
+          summary: 'Test study description from the registry.',
+          phone: '614-555-0100',
+          categories: [{ code: 'clinical_trial', label: 'Research studies' }],
+        }),
+      ]),
+    })
+    renderAt('/search?q=memory')
+    expect(await screen.findByRole('heading', { level: 3, name: 'Test Memory Study' })).toBeInTheDocument()
+    expect(screen.getByText('The study says:')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Call Test Memory Study/ })).not.toBeInTheDocument()
+  })
 })
 
 describe('need page', () => {
-  it('merges the searches for a need with several categories, nearest first, without repeats', async () => {
-    const shared = listing({ id: 'a', name: 'Test Care Agency', distanceMiles: 4.2 })
+  it('asks once for every category of the need, nearest ten first, and says how many there are', async () => {
     const fetchMock = stubApi({
-      'GET /api/public/resources?category=care_consultation': {
-        local: [shared, listing({ id: 'b', name: 'Test Far Program', distanceMiles: 9 })],
-        national: [listing({ id: 'n', name: 'Test National Line', market: null, formats: ['PHONE'] })],
-      },
-      'GET /api/public/resources?category=home_care': {
-        local: [shared, listing({ id: 'c', name: 'Test Near Helper', distanceMiles: 1.5 })],
-        national: [],
-      },
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page(
+        [
+          listing({ id: 'c', name: 'Test Near Helper', distanceMiles: 1.5 }),
+          listing({ id: 'a', name: 'Test Care Agency', distanceMiles: 4.2 }),
+        ],
+        12,
+        [listing({ id: 'n', name: 'Test National Line', market: null, formats: ['PHONE'] })],
+      ),
     })
     renderAt('/help/help-at-home?zip=43215')
 
@@ -42,15 +144,77 @@ describe('need page', () => {
     const names = within(local)
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent)
-    expect(names).toEqual(['Test Near Helper', 'Test Care Agency', 'Test Far Program'])
+    expect(names).toEqual(['Test Near Helper', 'Test Care Agency'])
+    expect(within(local).getByRole('status')).toHaveTextContent('We found 12 near 43215. Showing the nearest 2.')
     expect(within(screen.getByRole('region', { name: /By phone or online/ })).getByText('Test National Line')).toBeInTheDocument()
-    // The ZIP goes only into the search request, never anywhere else.
-    expect(fetchMock.mock.calls.every(([url]) => String(url).includes('postalCode=43215'))).toBe(true)
+    const searches = fetchMock.mock.calls.map(([url]) => String(url)).filter((u) => u.includes('/resources?'))
+    expect(searches).toHaveLength(1)
+    const params = new URL(searches[0], 'http://localhost').searchParams
+    expect(params.getAll('category')).toEqual(['care_consultation', 'home_care'])
+    expect(params.get('postalCode')).toBe('43215')
+    expect(params.get('radiusMiles')).toBe('25')
+    expect(params.get('limit')).toBe('10')
     expect(screen.getByRole('textbox', { name: /ZIP/ })).toHaveValue('43215')
+  })
+
+  it('sends the filters from the address bar, and a filter change keeps the rest of the search', async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'h', name: 'Test Home Health', distanceMiles: 3 })]),
+    })
+    renderWithAddress('/help/help-at-home?zip=43215&miles=10&cat=home_care')
+    await screen.findByRole('heading', { level: 3, name: 'Test Home Health' })
+    expect(screen.getByRole('combobox', { name: 'How far' })).toHaveValue('10')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toHaveValue('home_care'))
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Kind of dementia' }), 'ftd')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'How to get help' }), 'in-person')
+    await waitFor(() =>
+      expect(screen.getByTestId('address')).toHaveTextContent(
+        '/help/help-at-home?zip=43215&miles=10&cat=home_care&type=ftd&format=in-person',
+      ),
+    )
+    await waitFor(() => {
+      const last = new URL(String(fetchMock.mock.calls.at(-1)![0]), 'http://localhost').searchParams
+      expect(last.getAll('category')).toEqual(['home_care'])
+      expect(last.get('radiusMiles')).toBe('10')
+      expect(last.get('dementiaType')).toBe('FTD')
+      expect(last.get('format')).toBe('IN_PERSON')
+    })
+    expect(screen.getByText('Help for all kinds of dementia is always shown.')).toBeInTheDocument()
+  })
+
+  it('shows ten more at a time, and remembers how many for Back', async () => {
+    const user = userEvent.setup()
+    const first = Array.from({ length: 10 }, (_, i) => listing({ id: `l${i}`, name: `Test Place ${i}`, distanceMiles: i }))
+    const fetchMock = stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': (url: URL) =>
+        respond(
+          200,
+          url.searchParams.get('offset') === '10'
+            ? page([listing({ id: 'l10', name: 'Test Place 10', distanceMiles: 10 })], 11)
+            : page(first, 11),
+        ),
+    })
+    renderWithAddress('/help/support-groups?zip=43215')
+    await user.click(await screen.findByRole('button', { name: 'Show 1 more' }))
+    expect(await screen.findByRole('link', { name: 'Test Place 10' })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument()
+    expect(screen.getByTestId('address')).toHaveTextContent('/help/support-groups?zip=43215&show=11')
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('/resources?'))).toHaveLength(2)
+  })
+
+  it('says so when a need has nothing yet', async () => {
+    stubApi({ 'GET /api/public/category-counts': COUNTS })
+    renderAt('/help/legal')
+    expect(await screen.findByText(/We don't have listings for this yet/)).toBeInTheDocument()
   })
 
   it('says so when the ZIP code is not one we know', async () => {
     stubApi({
+      'GET /api/public/category-counts': COUNTS,
       'GET /api/public/resources': () =>
         respond(400, { detail: "We don't know that ZIP code. Try a nearby one or pick a county.", code: 'UNKNOWN_POSTAL_CODE' }),
     })
@@ -60,11 +224,22 @@ describe('need page', () => {
 
   it('checks the ZIP code before searching', async () => {
     const user = userEvent.setup()
-    stubApi({ 'GET /api/public/resources': { local: [], national: [] } })
+    stubApi({ 'GET /api/public/category-counts': COUNTS, 'GET /api/public/resources': page([]) })
     renderAt('/help/support-groups')
     await user.type(await screen.findByRole('textbox', { name: /ZIP/ }), '432')
     await user.click(screen.getByRole('button', { name: 'Search' }))
     expect(screen.getByRole('alert')).toHaveTextContent('A ZIP code has 5 numbers, like 43215.')
+  })
+
+  it('has no accessibility problems axe can find', async () => {
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'a', distanceMiles: 2 })], 12, [listing({ id: 'n', market: null })]),
+    })
+    renderAt('/help/help-at-home?zip=43215')
+    await screen.findByRole('button', { name: /more/ })
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toBeInTheDocument())
+    expect(await axeViolations()).toEqual([])
   })
 
   it('shows a page-not-found for a need that does not exist', () => {

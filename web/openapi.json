@@ -36,6 +36,25 @@
         },
         "required" : [ "code", "label" ]
       },
+      "DirectoryCategoryCount" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "local" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "national" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "code", "label", "local", "national" ]
+      },
       "IngestAdminControllerSourceStatus" : {
         "properties" : {
           "activeRun" : {
@@ -360,9 +379,13 @@
           "status" : {
             "enum" : [ "PENDING", "APPROVED", "REJECTED", "SUPERSEDED" ],
             "type" : "string"
+          },
+          "verifiedAt" : {
+            "format" : "date-time",
+            "type" : "string"
           }
         },
-        "required" : [ "baseVersion", "createdAt", "extractedBy", "id", "kind", "proposalNote", "proposed", "proposedBy", "resourceId", "reviewNote", "reviewedAt", "reviewedBy", "source", "sourceId", "status" ]
+        "required" : [ "baseVersion", "createdAt", "extractedBy", "id", "kind", "proposalNote", "proposed", "proposedBy", "resourceId", "reviewNote", "reviewedAt", "reviewedBy", "source", "sourceId", "status", "verifiedAt" ]
       },
       "ProposedChangesReview" : {
         "properties" : {
@@ -567,6 +590,10 @@
             },
             "type" : "array"
           },
+          "localTotal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "national" : {
             "items" : {
               "$ref" : "#/components/schemas/Listing"
@@ -574,7 +601,60 @@
             "type" : "array"
           }
         },
-        "required" : [ "local", "national" ]
+        "required" : [ "local", "localTotal", "national" ]
+      },
+      "SeedImportResult" : {
+        "properties" : {
+          "alreadyListed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "alreadyPending" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "dryRun" : {
+            "type" : "boolean"
+          },
+          "proposed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejectedBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "replaced" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rows" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "skipped" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SeedImportSkip"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "alreadyListed", "alreadyPending", "dryRun", "proposed", "rejectedBefore", "replaced", "rows", "skipped" ]
+      },
+      "SeedImportSkip" : {
+        "properties" : {
+          "line" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "line", "name", "reason" ]
       },
       "SyncRunsRun" : {
         "properties" : {
@@ -679,6 +759,48 @@
           }
         },
         "tags" : [ "ingest-admin-controller" ]
+      }
+    },
+    "/api/admin/ingest/seed-import" : {
+      "post" : {
+        "operationId" : "importSeed",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "dryRun",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "text/csv" : {
+              "schema" : {
+                "type" : "string"
+              }
+            },
+            "text/plain" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeedImportResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "seed-import-controller" ]
       }
     },
     "/api/admin/ingest/sources" : {
@@ -869,12 +991,43 @@
         "tags" : [ "public-directory-controller" ]
       }
     },
+    "/api/public/category-counts" : {
+      "get" : {
+        "operationId" : "categoryCounts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DirectoryCategoryCount"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-directory-controller" ]
+      }
+    },
     "/api/public/resources" : {
       "get" : {
         "operationId" : "search",
         "parameters" : [ {
           "in" : "query",
           "name" : "category",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -951,6 +1104,14 @@
         }, {
           "in" : "query",
           "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "offset",
           "required" : false,
           "schema" : {
             "format" : "int32",

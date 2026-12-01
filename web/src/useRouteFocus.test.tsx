@@ -24,6 +24,7 @@ function First() {
       <h1>List</h1>
       <Link to="/card">Open</Link>
       <button onClick={() => navigate(-1)}>Back</button>
+      <button onClick={() => navigate('/?miles=10', { replace: true })}>Within 10 miles</button>
     </>
   )
 }
@@ -64,5 +65,14 @@ describe('useRouteFocus', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Support groups' })).toHaveFocus())
     expect(document.title).toBe('Support groups · Trailmark Care')
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('leaves focus and scroll alone when only the search changes, like a filter on the same page', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const filter = screen.getByRole('button', { name: 'Within 10 miles' })
+    await user.click(filter)
+    expect(filter).toHaveFocus()
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 })

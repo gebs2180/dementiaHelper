@@ -1,4 +1,4 @@
-import type { components } from './api.gen'
+import type { components, operations } from './api.gen'
 import { UNREACHABLE, problemError, reach, readBody } from './api'
 
 /*
@@ -49,7 +49,16 @@ export type Listing = Omit<
 }
 
 export type Category = Schemas['Category']
-export type SearchResult = { local: Listing[]; national: Listing[] }
+
+/** A research study: shown in the study's own words, without a call button, wherever it turns up. */
+export function isTrial(listing: Pick<Listing, 'categories'>) {
+  return listing.categories.some((c) => c.code === 'clinical_trial')
+}
+/** localTotal: how many local listings match in all; local holds one page of them, nearest first. */
+export type SearchResult = { local: Listing[]; localTotal: number; national: Listing[] }
+/** How many listings families can see in a category: in the pilot market, and national (phone and online). */
+export type CategoryCount = Schemas['DirectoryCategoryCount']
+type SearchQuery = NonNullable<operations['search']['parameters']['query']>
 export type ReportReason = Schemas['ProblemReportControllerReportRequest']['reason']
 
 /** Where to search from: a ZIP code or a county, never both, never stored. */
@@ -66,40 +75,44 @@ async function getJson<T>(path: string): Promise<T> {
   return readBody<T>(response)
 }
 
-export function searchParams(category: string | undefined, place: Place) {
+/** What to search for. Everything here comes from the address bar and is sent for this one search only. */
+export type Search = {
+  /** Empty: every category. */
+  categories: readonly string[]
+  /** Words from the name or description. */
+  q?: string
+  place: Place
+  /** Only with a ZIP code. */
+  miles?: number
+  format?: SearchQuery['format']
+  dementiaType?: SearchQuery['dementiaType']
+  limit: number
+  offset?: number
+}
+
+export function searchParams(s: Search) {
   const params = new URLSearchParams()
-  if (category) params.set('category', category)
-  if (place.zip) params.set('postalCode', place.zip)
-  else if (place.county) params.set('county', place.county)
-  params.set('limit', '100')
+  for (const c of s.categories) params.append('category', c)
+  if (s.q?.trim()) params.set('q', s.q.trim())
+  if (s.place.zip) {
+    params.set('postalCode', s.place.zip)
+    if (s.miles) params.set('radiusMiles', String(s.miles))
+  } else if (s.place.county) params.set('county', s.place.county)
+  if (s.format) params.set('format', s.format)
+  if (s.dementiaType) params.set('dementiaType', s.dementiaType)
+  params.set('limit', String(s.limit))
+  if (s.offset) params.set('offset', String(s.offset))
   return params
 }
 
-export function search(category: string | undefined, place: Place) {
-  return getJson<SearchResult>(`/api/public/resources?${searchParams(category, place)}`)
+/** Local listings come back nearest first (by name without a ZIP), then national ones by name. Never ranked. */
+export function search(s: Search) {
+  return getJson<SearchResult>(`/api/public/resources?${searchParams(s)}`)
 }
 
-function byDistanceThenName(a: Listing, b: Listing) {
-  const da = a.distanceMiles ?? Number.POSITIVE_INFINITY
-  const db = b.distanceMiles ?? Number.POSITIVE_INFINITY
-  return da - db || a.name.localeCompare(b.name)
-}
-
-function unique(listings: Listing[]) {
-  const seen = new Set<string>()
-  return listings.filter((l) => (seen.has(l.id) ? false : (seen.add(l.id), true)))
-}
-
-/**
- * One need can cover several categories (home care and care advice, say): the API takes one category per search, so
- * this searches each and merges them, nearest first, then by name. Nothing is ranked by quality.
- */
-export async function searchCategories(categories: readonly string[], place: Place): Promise<SearchResult> {
-  const results = await Promise.all(categories.length ? categories.map((c) => search(c, place)) : [search(undefined, place)])
-  return {
-    local: unique(results.flatMap((r) => r.local)).sort(byDistanceThenName),
-    national: unique(results.flatMap((r) => r.national)).sort((a, b) => a.name.localeCompare(b.name)),
-  }
+/** Categories with at least one listing families can see; empty ones are left out. */
+export function getCategoryCounts() {
+  return getJson<CategoryCount[]>('/api/public/category-counts')
 }
 
 export function getListing(id: string) {

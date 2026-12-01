@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/ingest/seed-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importSeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/ingest/sources": {
         parameters: {
             query?: never;
@@ -124,6 +140,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/category-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["categoryCounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -342,6 +374,14 @@ export interface components {
             code: string;
             label: string;
         };
+        DirectoryCategoryCount: {
+            code: string;
+            label: string;
+            /** Format: int32 */
+            local: number;
+            /** Format: int32 */
+            national: number;
+        };
         IngestAdminControllerSourceStatus: {
             activeRun: components["schemas"]["SyncRunsRun"];
             cron: string;
@@ -463,6 +503,8 @@ export interface components {
             sourceId: string;
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+            /** Format: date-time */
+            verifiedAt: string;
         };
         ProposedChangesReview: {
             changedFields: string[];
@@ -523,7 +565,31 @@ export interface components {
         };
         SearchResult: {
             local: components["schemas"]["Listing"][];
+            /** Format: int32 */
+            localTotal: number;
             national: components["schemas"]["Listing"][];
+        };
+        SeedImportResult: {
+            /** Format: int32 */
+            alreadyListed: number;
+            /** Format: int32 */
+            alreadyPending: number;
+            dryRun: boolean;
+            /** Format: int32 */
+            proposed: number;
+            /** Format: int32 */
+            rejectedBefore: number;
+            /** Format: int32 */
+            replaced: number;
+            /** Format: int32 */
+            rows: number;
+            skipped: components["schemas"]["SeedImportSkip"][];
+        };
+        SeedImportSkip: {
+            /** Format: int32 */
+            line: number;
+            name: string;
+            reason: string;
         };
         SyncRunsRun: {
             /** Format: int32 */
@@ -581,6 +647,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SyncRunsRun"][];
+                };
+            };
+        };
+    };
+    importSeed: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/csv": string;
+                "text/plain": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeedImportResult"];
                 };
             };
         };
@@ -743,10 +836,31 @@ export interface operations {
             };
         };
     };
+    categoryCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DirectoryCategoryCount"][];
+                };
+            };
+        };
+    };
     search: {
         parameters: {
             query?: {
-                category?: string;
+                category?: string[];
+                q?: string;
                 dementiaType?: "ALL" | "ALZHEIMERS" | "LEWY_BODY" | "FTD" | "VASCULAR" | "MIXED" | "OTHER";
                 type?: "ORGANIZATION" | "SUPPORT_GROUP" | "HELPLINE" | "PROGRAM" | "PROVIDER" | "FACILITY" | "TRIAL";
                 format?: "IN_PERSON" | "PHONE" | "ONLINE";
@@ -757,6 +871,7 @@ export interface operations {
                 radiusMiles?: number;
                 market?: string;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path?: never;
