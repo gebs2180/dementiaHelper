@@ -686,6 +686,14 @@ legend {
   overflow-wrap: anywhere;
 }
 
+/* Field names stay whole; only the values (long URLs, summaries) may break anywhere. */
+.diff tbody th,
+.diff thead th:first-child {
+  overflow-wrap: normal;
+  white-space: nowrap;
+  width: 1%;
+}
+
 .table-scroll {
   overflow-x: auto;
 }
