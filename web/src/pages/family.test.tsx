@@ -22,8 +22,8 @@ const COUNTS = [
   { code: 'home_care', label: 'Home care', local: 40, national: 0 },
 ]
 
-function page(local: Listing[], localTotal = local.length, national: Listing[] = []) {
-  return { local, localTotal, national }
+function page(local: Listing[], localTotal = local.length, national: Listing[] = [], localForType = 0) {
+  return { local, localTotal, localForType, national }
 }
 
 /** Shows the address bar, so a test can check what Back would come back to. */
@@ -145,7 +145,7 @@ describe('need page', () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent)
     expect(names).toEqual(['Test Near Helper', 'Test Care Agency'])
-    expect(within(local).getByRole('status')).toHaveTextContent('We found 12 near 43215. Showing the nearest 2.')
+    expect(within(local).getByRole('status')).toHaveTextContent('We found 12 near 43215. Page 1 of 2.')
     expect(within(screen.getByRole('region', { name: /By phone or online/ })).getByText('Test National Line')).toBeInTheDocument()
     const searches = fetchMock.mock.calls.map(([url]) => String(url)).filter((u) => u.includes('/resources?'))
     expect(searches).toHaveLength(1)
@@ -182,28 +182,137 @@ describe('need page', () => {
       expect(last.get('dementiaType')).toBe('FTD')
       expect(last.get('format')).toBe('IN_PERSON')
     })
-    expect(screen.getByText('Help for all kinds of dementia is always shown.')).toBeInTheDocument()
+    expect(screen.getByText('Help just for this kind comes first, then help for all kinds.')).toBeInTheDocument()
   })
 
-  it('shows ten more at a time, and remembers how many for Back', async () => {
+  it('pages through every result ten at a time, with the page in the address', async () => {
     const user = userEvent.setup()
-    const first = Array.from({ length: 10 }, (_, i) => listing({ id: `l${i}`, name: `Test Place ${i}`, distanceMiles: i }))
     const fetchMock = stubApi({
       'GET /api/public/category-counts': COUNTS,
-      'GET /api/public/resources': (url: URL) =>
-        respond(
+      'GET /api/public/resources': (url: URL) => {
+        const offset = Number(url.searchParams.get('offset') ?? 0)
+        const n = Math.min(10, 45 - offset)
+        return respond(
           200,
-          url.searchParams.get('offset') === '10'
-            ? page([listing({ id: 'l10', name: 'Test Place 10', distanceMiles: 10 })], 11)
-            : page(first, 11),
-        ),
+          page(
+            Array.from({ length: n }, (_, i) =>
+              listing({ id: `l${offset + i}`, name: `Test Place ${offset + i}`, distanceMiles: offset + i }),
+            ),
+            45,
+          ),
+        )
+      },
     })
     renderWithAddress('/help/support-groups?zip=43215')
-    await user.click(await screen.findByRole('button', { name: 'Show 1 more' }))
-    expect(await screen.findByRole('link', { name: 'Test Place 10' })).toHaveFocus()
-    expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument()
-    expect(screen.getByTestId('address')).toHaveTextContent('/help/support-groups?zip=43215&show=11')
-    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('/resources?'))).toHaveLength(2)
+    await screen.findByRole('link', { name: 'Test Place 0' })
+    expect(screen.getByText(/^We found/)).toHaveTextContent('We found 45 near 43215. Page 1 of 5.')
+    const pages = screen.getByRole('navigation', { name: 'Pages of results' })
+    expect(within(pages).getByRole('link', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page')
+    expect(within(pages).queryByRole('link', { name: 'Back' })).not.toBeInTheDocument()
+
+    await user.click(within(pages).getByRole('link', { name: 'Next' }))
+    expect(await screen.findByRole('link', { name: 'Test Place 10' })).toBeInTheDocument()
+    expect(screen.getByTestId('address')).toHaveTextContent('/help/support-groups?zip=43215&page=2')
+    expect(screen.getByRole('heading', { level: 2, name: 'Nearest to 43215' })).toHaveFocus()
+    expect(screen.queryByRole('link', { name: 'Test Place 0' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Page 5' }))
+    expect(await screen.findByRole('link', { name: 'Test Place 44' })).toBeInTheDocument()
+    expect(screen.getByText(/^We found/)).toHaveTextContent('Page 5 of 5.')
+    expect(screen.queryByRole('link', { name: 'Next' })).not.toBeInTheDocument()
+    const offsets = fetchMock.mock.calls
+      .map(([u]) => String(u))
+      .filter((u) => u.includes('/resources?'))
+      .map((u) => new URL(u, 'http://localhost').searchParams.get('offset'))
+    expect(offsets).toEqual([null, '10', '40'])
+
+    // A filter change starts again at page 1, and focus stays on the filter rather than jumping to the heading.
+    const how = screen.getByRole('combobox', { name: 'How to get help' })
+    await user.selectOptions(how, 'phone')
+    await waitFor(() =>
+      expect(screen.getByTestId('address')).toHaveTextContent('/help/support-groups?zip=43215&format=phone'),
+    )
+    expect(await screen.findByText(/Page 1 of 5\./)).toBeInTheDocument()
+    expect(how).toHaveFocus()
+  })
+
+  it('opens a shared link at its page, and keeps page numbers short', async () => {
+    const fetchMock = stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'p', name: 'Test Page Five' })], 320),
+    })
+    renderAt('/help/help-at-home?zip=43215&page=5')
+    await screen.findByRole('link', { name: 'Test Page Five' })
+    const searches = fetchMock.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('/resources?'))
+    expect(new URL(searches.at(-1)!, 'http://localhost').searchParams.get('offset')).toBe('40')
+    const pages = screen.getByRole('navigation', { name: 'Pages of results' })
+    expect(within(pages).getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Back',
+      '1',
+      '4',
+      '5',
+      '6',
+      '32',
+      'Next',
+    ])
+    expect(within(pages).getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/help/help-at-home?zip=43215&page=4',
+    )
+    expect(within(pages).getByRole('link', { name: 'Page 1' })).toHaveAttribute('href', '/help/help-at-home?zip=43215')
+  })
+
+  it('puts listings just for the chosen kind of dementia first, under their own heading', async () => {
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page(
+        [
+          listing({ id: 'lbd', name: 'Test LBD Group', dementiaTypes: ['LEWY_BODY'] }),
+          listing({ id: 'all', name: 'Test General Group' }),
+        ],
+        2,
+        [
+          listing({ id: 'n-lbd', name: 'Test LBD Line', market: null, dementiaTypes: ['LEWY_BODY'] }),
+          listing({ id: 'n-all', name: 'Test General Line', market: null }),
+        ],
+        1,
+      ),
+    })
+    renderAt('/help/support-groups?type=lewy-body')
+    await screen.findByRole('link', { name: 'Test LBD Group' })
+    expect(screen.getByRole('status')).toHaveTextContent('We found 2 in Central Ohio. 1 is just for Lewy body dementia.')
+    const local = screen.getByRole('region', { name: 'Help in Central Ohio' })
+    expect(
+      within(local)
+        .getAllByRole('heading')
+        .map((h) => `${h.tagName} ${h.textContent}`),
+    ).toEqual([
+      'H2 Help in Central Ohio',
+      'H3 For Lewy body dementia',
+      'H4 Test LBD Group',
+      'H3 For all types of dementia',
+      'H4 Test General Group',
+    ])
+    const national = screen.getByRole('region', { name: 'By phone or online, from anywhere' })
+    expect(within(national).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'For Lewy body dementia',
+      'For all types of dementia',
+    ])
+    expect(screen.queryByText(/Nothing just for/)).not.toBeInTheDocument()
+  })
+
+  it('says so in one line when nothing is just for the chosen kind, and shows the general list', async () => {
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'all', name: 'Test General Group' })], 1, [], 0),
+    })
+    renderAt('/help/support-groups?type=ftd')
+    await screen.findByRole('link', { name: 'Test General Group' })
+    expect(
+      screen.getByText('Nothing just for frontotemporal dementia (FTD) here yet. These help with every type.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'For all types of dementia' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^For frontotemporal/ })).not.toBeInTheDocument()
   })
 
   it('says so when a need has nothing yet', async () => {
@@ -234,10 +343,15 @@ describe('need page', () => {
   it('has no accessibility problems axe can find', async () => {
     stubApi({
       'GET /api/public/category-counts': COUNTS,
-      'GET /api/public/resources': page([listing({ id: 'a', distanceMiles: 2 })], 12, [listing({ id: 'n', market: null })]),
+      'GET /api/public/resources': page(
+        [listing({ id: 'a', distanceMiles: 2, dementiaTypes: ['LEWY_BODY'] }), listing({ id: 'b', name: 'Test B' })],
+        120,
+        [listing({ id: 'n', market: null })],
+        1,
+      ),
     })
-    renderAt('/help/help-at-home?zip=43215')
-    await screen.findByRole('button', { name: /more/ })
+    renderAt('/help/help-at-home?zip=43215&type=lewy-body&page=6')
+    await screen.findByRole('navigation', { name: 'Pages of results' })
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toBeInTheDocument())
     expect(await axeViolations()).toEqual([])
   })

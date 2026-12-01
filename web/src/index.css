@@ -494,6 +494,41 @@ legend {
 }
 
 /* Listing cards. */
+/* With a kind of dementia chosen: "For Lewy body dementia", then "For all types of dementia". */
+.group {
+  margin: 1.5rem 0 0;
+}
+
+/* Numbered pages: 48px targets that wrap on a narrow phone. */
+.pager ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+
+.pager .btn {
+  box-sizing: border-box;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0 0.6rem;
+}
+
+.pager .gap {
+  min-width: 1rem;
+  text-align: center;
+}
+
+/* On a phone, the numbers fit on one line and Back and Next go together below them. */
+@media (max-width: 30rem) {
+  .pager .step {
+    order: 1;
+  }
+}
+
 .cards {
   display: grid;
   gap: 0.9rem;

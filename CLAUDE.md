@@ -35,6 +35,11 @@ and [docs/architecture.md](docs/architecture.md) before code.
 - **Data: a curated database, not live AI search** (Zach, 2026-11-30). Official APIs sync automatically; crawled or
   LLM-extracted changes wait for human review. See [docs/architecture.md](docs/architecture.md).
 - **Hosting: its own Hetzner server**, same accounts as the sibling projects, its own Auth0 tenant and database.
+- **Dementia type filter: type-specific first** (Zach, 2026-11-30). Choosing a type lists the ones tagged for it
+  first, under their own heading, then the general ones under "For all types of dementia"; if none are tagged for it,
+  one line says so.
+- **Numbered pages, not "Show more"** (Zach, 2026-11-30): ten per page, Back and Next, the page number in the URL
+  (`?page=`), so every result is reachable and browser Back and shared links work.
 - **Report a problem limits** (Zach, 2026-11-30): 5 per address and 20 per listing per hour, and a 1,000-per-hour
   total backstop that alerts instead of silently refusing.
 
