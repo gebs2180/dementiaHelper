@@ -1351,6 +1351,8 @@ label + .hint {
 .loading,
 .who {
   color: var(--secondary);
+  /* A long email has no spaces; let it break so admin pages fit a phone at 200% text. */
+  overflow-wrap: anywhere;
 }
 
 /* Old pages and admin still use the breadcrumb class. */
