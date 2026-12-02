@@ -17,19 +17,23 @@ export function isAdminPath(pathname: string) {
   return pathname === '/admin' || pathname.startsWith('/admin/')
 }
 
-/** The trail-blaze mark: a path up to a marker. Decorative; the name next to it says what it is. */
+/** The trail mark: a hill with a path up it. Decorative; the name next to it says what it is. */
 function Logo() {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-      <path
-        d="M5 23 L11 14 L15 18 L22 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="22" cy="6" r="2.8" fill="var(--mark)" stroke="currentColor" strokeWidth="1" />
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 30 30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 25 L12 9 L17 18 L21 12 L26 25 Z" />
+      <path d="M9 25 c3-4 8-3 10-7" />
     </svg>
   )
 }
@@ -48,14 +52,26 @@ function App() {
         Skip to content
       </a>
       <HelpBar />
-      <header className="band">
-        <div className="wrap topline">
-          <Link to={admin ? '/admin' : '/'} className="brand">
-            <Logo />
-            Trailmark Care{admin && <span className="visually-hidden"> admin</span>}
-          </Link>
-          <TextSize />
+      <header>
+        <div className="band">
+          <div className="wrap topline">
+            <Link to={admin ? '/admin' : '/'} className="brand">
+              <Logo />
+              Trailmark Care{admin && <span className="visually-hidden"> admin</span>}
+            </Link>
+            <TextSize />
+          </div>
         </div>
+        {!admin && (
+          <div className="pilot">
+            <p className="wrap">
+              <strong>PILOT</strong>
+              <span>
+                For the Columbus area. <Link to="/about">Tell us what you think</Link>
+              </span>
+            </p>
+          </div>
+        )}
       </header>
       {admin ? (
         <Suspense fallback={<Loading />}>

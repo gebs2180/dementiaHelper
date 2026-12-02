@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 /**
  * Adjustable text size (CLAUDE.md, non-negotiables). The choice stays on this device only, in localStorage: it says
@@ -32,8 +32,14 @@ export function applySavedTextSize() {
   apply(saved())
 }
 
+/**
+ * A "Text size" button in the header opens the three sizes (a disclosure, so the header stays one line on a phone).
+ * Rendered as two siblings: the button sits next to the name, and the sizes wrap onto their own row below.
+ */
 export function TextSize() {
   const [size, setSize] = useState<Size>(saved)
+  const [open, setOpen] = useState(false)
+  const panel = useId()
   const choose = (next: Size) => {
     setSize(next)
     apply(next)
@@ -44,19 +50,32 @@ export function TextSize() {
     }
   }
   return (
-    <div className="textsize" role="group" aria-label="Text size">
-      {TEXT_SIZES.map((s, i) => (
-        <button
-          key={s.id}
-          type="button"
-          aria-pressed={size === s.id}
-          aria-label={s.label}
-          onClick={() => choose(s.id)}
-          style={{ fontSize: `${1 + i * 0.25}rem` }}
-        >
-          A
-        </button>
-      ))}
-    </div>
+    <>
+      <button
+        type="button"
+        className="textsize-toggle"
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Text size
+      </button>
+      <div id={panel} className="textsize-panel" hidden={!open}>
+        <div className="textsize" role="group" aria-label="Text size">
+          {TEXT_SIZES.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={size === s.id}
+              aria-label={s.label}
+              onClick={() => choose(s.id)}
+              style={{ fontSize: `${1 + i * 0.25}rem` }}
+            >
+              A
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
   )
 }

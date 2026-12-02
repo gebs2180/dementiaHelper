@@ -45,7 +45,7 @@ describe('home page', () => {
   it('starts from the family’s questions', () => {
     stubApi({ 'GET /api/public/category-counts': COUNTS })
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You don't have to figure this out alone.")
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find dementia help near Columbus')
     expect(screen.getByRole('link', { name: /support group/i })).toHaveAttribute('href', '/help/support-groups')
     expect(screen.getByRole('link', { name: /About Trailmark Care|How we check/i })).toBeInTheDocument()
   })
@@ -53,16 +53,16 @@ describe('home page', () => {
   it('leaves out questions with nothing to show yet, and keeps phone and online help when it has some', async () => {
     stubApi({ 'GET /api/public/category-counts': COUNTS })
     renderAt('/')
-    await waitFor(() => expect(screen.queryByRole('link', { name: /legal papers/ })).not.toBeInTheDocument())
-    expect(screen.getByRole('link', { name: /help at home/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /call or find online/ })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Legal help/ })).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: /Help at home/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Help by phone and online/ })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Learning and research' })).not.toBeInTheDocument()
   })
 
   it('has no accessibility problems axe can find', async () => {
     stubApi({ 'GET /api/public/category-counts': COUNTS })
     renderAt('/')
-    await waitFor(() => expect(screen.queryByRole('link', { name: /legal papers/ })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Legal help/ })).not.toBeInTheDocument())
     expect(await axeViolations()).toEqual([])
   })
 
@@ -70,7 +70,7 @@ describe('home page', () => {
     const fetchMock = stubApi({ 'GET /api/public/category-counts': () => respond(500, { detail: 'Test failure' }) })
     renderAt('/')
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(screen.getByRole('link', { name: /legal papers/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Legal help/ })).toBeInTheDocument()
   })
 
   it('searches by name from the home page', async () => {
@@ -80,12 +80,31 @@ describe('home page', () => {
       'GET /api/public/resources': page([listing({ id: 'p', name: 'Test Pro Helpers' })]),
     })
     renderWithAddress('/')
-    await user.type(screen.getByRole('searchbox', { name: /Know the name/ }), 'pro help')
+    await user.type(screen.getByRole('searchbox', { name: /Search by name/ }), 'pro help')
     await user.click(screen.getByRole('button', { name: 'Search' }))
     expect(await screen.findByRole('heading', { level: 3, name: 'Test Pro Helpers' })).toBeInTheDocument()
     expect(screen.getByTestId('address')).toHaveTextContent('/search?q=pro+help')
     const search = fetchMock.mock.calls.map(([url]) => String(url)).find((u) => u.includes('/resources?'))!
     expect(new URL(search, 'http://localhost').searchParams.get('q')).toBe('pro help')
+  })
+
+  it('treats five numbers as a ZIP code and a county name as a county', async () => {
+    const user = userEvent.setup()
+    stubApi({ 'GET /api/public/category-counts': COUNTS, 'GET /api/public/resources': page([]) })
+    renderWithAddress('/')
+    await user.type(screen.getByRole('searchbox', { name: /Search by name/ }), '43215')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(screen.getByTestId('address')).toHaveTextContent('/search?zip=43215')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Help near 43215' })).toBeInTheDocument()
+  })
+
+  it('opens a county search from the home page', async () => {
+    const user = userEvent.setup()
+    stubApi({ 'GET /api/public/category-counts': COUNTS, 'GET /api/public/resources': page([]) })
+    renderWithAddress('/')
+    await user.type(screen.getByRole('searchbox', { name: /Search by name/ }), 'franklin county')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(screen.getByTestId('address')).toHaveTextContent('/search?county=Franklin')
   })
 })
 
@@ -95,8 +114,11 @@ describe('search page', () => {
       'GET /api/public/category-counts': COUNTS,
       'GET /api/public/resources': page([listing({ id: 'p', name: 'Test Pro Helpers' })]),
     })
+    const user = userEvent.setup()
     renderAt('/search?q=pro')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Results for “pro”' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 3, name: 'Test Pro Helpers' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change name or words' }))
     expect(screen.getByRole('searchbox', { name: /Name or words/ })).toHaveValue('pro')
     const search = fetchMock.mock.calls.map(([url]) => String(url)).find((u) => u.includes('/resources?'))!
     expect(new URL(search, 'http://localhost').searchParams.getAll('category')).toEqual([])
@@ -154,7 +176,8 @@ describe('need page', () => {
     expect(params.get('postalCode')).toBe('43215')
     expect(params.get('radiusMiles')).toBe('25')
     expect(params.get('limit')).toBe('10')
-    expect(screen.getByRole('textbox', { name: /ZIP/ })).toHaveValue('43215')
+    expect(screen.getByText('Within 25 miles of 43215')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: /ZIP/ })).not.toBeInTheDocument()
   })
 
   it('sends the filters from the address bar, and a filter change keeps the rest of the search', async () => {
@@ -165,6 +188,11 @@ describe('need page', () => {
     })
     renderWithAddress('/help/help-at-home?zip=43215&miles=10&cat=home_care')
     await screen.findByRole('heading', { level: 3, name: 'Test Home Health' })
+    const change = screen.getByRole('button', { name: 'Change where' })
+    expect(change).toHaveAttribute('aria-expanded', 'false')
+    await user.click(change)
+    expect(change).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('textbox', { name: /ZIP/ })).toHaveFocus()
     expect(screen.getByRole('combobox', { name: 'How far' })).toHaveValue('10')
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toHaveValue('home_care'))
 
@@ -208,9 +236,9 @@ describe('need page', () => {
     expect(screen.getByText(/^We found/)).toHaveTextContent('We found 45 near 43215. Page 1 of 5.')
     const pages = screen.getByRole('navigation', { name: 'Pages of results' })
     expect(within(pages).getByRole('link', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page')
-    expect(within(pages).queryByRole('link', { name: 'Back' })).not.toBeInTheDocument()
+    expect(within(pages).queryByRole('link', { name: 'Previous page' })).not.toBeInTheDocument()
 
-    await user.click(within(pages).getByRole('link', { name: 'Next' }))
+    await user.click(within(pages).getByRole('link', { name: 'Next page' }))
     expect(await screen.findByRole('link', { name: 'Test Place 10' })).toBeInTheDocument()
     expect(screen.getByTestId('address')).toHaveTextContent('/help/support-groups?zip=43215&page=2')
     expect(screen.getByRole('heading', { level: 2, name: 'Nearest to 43215' })).toHaveFocus()
@@ -219,7 +247,7 @@ describe('need page', () => {
     await user.click(screen.getByRole('link', { name: 'Page 5' }))
     expect(await screen.findByRole('link', { name: 'Test Place 44' })).toBeInTheDocument()
     expect(screen.getByText(/^We found/)).toHaveTextContent('Page 5 of 5.')
-    expect(screen.queryByRole('link', { name: 'Next' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Next page' })).not.toBeInTheDocument()
     const offsets = fetchMock.mock.calls
       .map(([u]) => String(u))
       .filter((u) => u.includes('/resources?'))
@@ -227,6 +255,7 @@ describe('need page', () => {
     expect(offsets).toEqual([null, '10', '40'])
 
     // A filter change starts again at page 1, and focus stays on the filter rather than jumping to the heading.
+    await user.click(screen.getByRole('button', { name: 'Change how to get help' }))
     const how = screen.getByRole('combobox', { name: 'How to get help' })
     await user.selectOptions(how, 'phone')
     await waitFor(() =>
@@ -247,15 +276,15 @@ describe('need page', () => {
     expect(new URL(searches.at(-1)!, 'http://localhost').searchParams.get('offset')).toBe('40')
     const pages = screen.getByRole('navigation', { name: 'Pages of results' })
     expect(within(pages).getAllByRole('link').map((l) => l.textContent)).toEqual([
-      'Back',
+      'Previous page',
       '1',
       '4',
       '5',
       '6',
       '32',
-      'Next',
+      'Next page',
     ])
-    expect(within(pages).getByRole('link', { name: 'Back' })).toHaveAttribute(
+    expect(within(pages).getByRole('link', { name: 'Previous page' })).toHaveAttribute(
       'href',
       '/help/help-at-home?zip=43215&page=4',
     )
@@ -350,8 +379,10 @@ describe('need page', () => {
         1,
       ),
     })
+    const user = userEvent.setup()
     renderAt('/help/help-at-home?zip=43215&type=lewy-body&page=6')
     await screen.findByRole('navigation', { name: 'Pages of results' })
+    await user.click(screen.getByRole('button', { name: 'Change where' }))
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toBeInTheDocument())
     expect(await axeViolations()).toEqual([])
   })
@@ -367,11 +398,23 @@ describe('listing page', () => {
     stubApi({ 'GET /api/public/resources/x1': listing({ id: 'x1' }) })
     renderAt('/listing/x1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Test Support Group' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+16145550100')
+    expect(within(screen.getByRole('main')).getByRole('link', { name: /^Call/ })).toHaveAttribute(
+      'href',
+      'tel:+16145550100',
+    )
     expect(screen.getByRole('link', { name: /Directions/ })).toBeInTheDocument()
     expect(screen.getByText(/Last checked November 2, 2026/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Test Source' })).toHaveAttribute('href', 'https://example.org/source')
     expect(screen.getByText('A nonprofit')).toBeInTheDocument()
+  })
+
+  it('has no accessibility problems axe can find, with the report form open', async () => {
+    const user = userEvent.setup()
+    stubApi({ 'GET /api/public/resources/x1': listing({ id: 'x1', mayBeOutOfDate: true }) })
+    renderAt('/listing/x1')
+    expect(await axeViolations()).toEqual([])
+    await user.click(await screen.findByRole('button', { name: 'Report a problem' }))
+    expect(await axeViolations()).toEqual([])
   })
 
   it('warns when a listing may be out of date', async () => {

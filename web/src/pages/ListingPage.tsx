@@ -1,11 +1,12 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useParams } from 'react-router'
 import { ApiError } from '../api'
 import { ReportProblem } from '../components/ReportProblem'
 import { getListing, type Listing } from '../directory'
 import { Listen } from '../listen/Listen'
 import { listingScript, splitSentences } from '../listen/script'
 import {
+  FORMAT_LABELS,
   OWNERSHIP_LABELS,
   dementiaTypesText,
   directionsHref,
@@ -16,7 +17,7 @@ import {
   streetAddress,
   telHref,
 } from '../format'
-import { Loading, NotFound } from '../ui'
+import { BackLink, Loading, NotFound } from '../ui'
 
 /**
  * One listing: how to reach it, what it is, and where the details came from and when we last checked them (CLAUDE.md,
@@ -44,6 +45,7 @@ export function ListingPage() {
   if (error) {
     return (
       <>
+        <BackLink history />
         <h1>We couldn't load this listing</h1>
         <p className="error" role="alert">
           {error.message}
@@ -68,16 +70,24 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
 
   return (
     <>
-      <p className="breadcrumb">
-        <Link to="/">← All questions</Link>
-      </p>
-      <h1 data-read="name">{l.name}</h1>
-      <Listen key={l.id} chunks={script} what={trial ? 'this study' : 'this listing'} />
-      <ul className="chips" aria-label="What this helps with" data-read="categories">
-        {l.categories.map((c) => (
-          <li key={c.code}>{c.label}</li>
-        ))}
-      </ul>
+      <BackLink history />
+      <div className="listing-head">
+        <ul className="caption caption-list" aria-label="What this helps with" data-read="categories">
+          {l.categories.map((c) => (
+            <li key={c.code}>{c.label}</li>
+          ))}
+        </ul>
+        <h1 data-read="name">{l.name}</h1>
+        {l.formats.length > 0 && (
+          <ul className="tags" aria-label="How">
+            {l.formats.map((f) => (
+              <li key={f} className="tag">
+                {FORMAT_LABELS[f]}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {l.mayBeOutOfDate && (
         <p className="notice" data-read="notice">
@@ -85,36 +95,34 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
         </p>
       )}
 
-      {(l.phone || directions || website) && (
+      {(l.phone || website) && (
         <div className="actions">
-          {l.phone && (
-            <a className="btn" href={telHref(l.phone)}>
-              Call
+          {l.phone ? (
+            <a className="btn large" href={telHref(l.phone)}>
+              Call {l.phone}
             </a>
-          )}
-          {directions && (
-            <a className="btn secondary" href={directions} target="_blank" rel="noopener noreferrer">
-              Directions<span className="visually-hidden"> (opens maps)</span>
-            </a>
-          )}
-          {website && (
-            <a className="btn secondary" href={website} target="_blank" rel="noopener noreferrer">
-              Website<span className="visually-hidden"> (opens a new tab)</span>
-            </a>
+          ) : (
+            website && (
+              <a className="btn large" href={website} target="_blank" rel="noopener noreferrer">
+                Go to their website
+                <span className="visually-hidden"> (opens a new tab)</span>
+                <ExternalIcon />
+              </a>
+            )
           )}
         </div>
       )}
-      {l.phone && (
-        <p className="big-phone" data-read="phone">
-          <a href={telHref(l.phone)}>{l.phone}</a>
-        </p>
-      )}
+      <Listen key={l.id} chunks={script} what={trial ? 'this study' : 'this listing'} />
 
       {l.summary &&
         (trial ? (
           <section aria-labelledby="study-says">
-            <h2 id="study-says" data-read="study-says">What the study says</h2>
-            <p className="muted" data-read="study-note">These are the study's own words. We don't recommend studies. Talk with your doctor before joining one.</p>
+            <h2 id="study-says" data-read="study-says">
+              What the study says
+            </h2>
+            <p className="study-note" data-read="study-note">
+              These are the study's own words. We don't recommend studies. Talk with your doctor before joining one.
+            </p>
             <blockquote className="quote">
               <p>{summary}</p>
             </blockquote>
@@ -123,93 +131,114 @@ function ListingDetails({ listing: l }: { listing: Listing }) {
           <p className="lead">{summary}</p>
         ))}
 
-      <div className="verified">
-        <span className="blaze" aria-hidden="true" />
-        <p>
-          {checked ? (
-            <>
-              <b data-read="checked">Last checked {checked}.</b>{' '}
-            </>
-          ) : (
-            <>
-              <span data-read="checked">Not checked yet.</span>{' '}
-            </>
+      <div className="summary listing-summary">
+        <dl>
+          {types && <Row label="Who it's for" read="types">{types}</Row>}
+          <Row label="How" read="how">
+            {formatsText(l.formats)}
+          </Row>
+          {l.hours && (
+            <Row label="When" read="hours">
+              {l.hours}
+            </Row>
           )}
-          <span data-read="source">
-            Source:{' '}
-            {recordUrl ? (
-              <a href={recordUrl} target="_blank" rel="noopener noreferrer">
-                {l.source.name}
+          {l.phone && (
+            <Row label="Phone" read="phone">
+              <a href={telHref(l.phone)}>{l.phone}</a>
+            </Row>
+          )}
+          {address && (
+            <Row label="Where" read="address">
+              {address}
+              {directions && (
+                <>
+                  <br />
+                  <a href={directions} target="_blank" rel="noopener noreferrer">
+                    Directions<span className="visually-hidden"> (opens maps)</span>
+                  </a>
+                </>
+              )}
+            </Row>
+          )}
+          {!address && directions && (
+            <Row label="Where">
+              <a href={directions} target="_blank" rel="noopener noreferrer">
+                Directions<span className="visually-hidden"> (opens maps)</span>
               </a>
-            ) : (
-              l.source.name
-            )}
-            .
-          </span>
+            </Row>
+          )}
+          {l.county && <Row label="County">{l.county} County</Row>}
+          {website && (
+            <Row label="Website">
+              <a href={website} target="_blank" rel="noopener noreferrer">
+                {hostOf(website)}
+                <span className="visually-hidden"> (opens a new tab)</span>
+              </a>
+            </Row>
+          )}
+          {l.email && (
+            <Row label="Email">
+              <a href={`mailto:${l.email}`}>{l.email}</a>
+            </Row>
+          )}
+          {l.ownership && <Row label="Run by">{OWNERSHIP_LABELS[l.ownership]}</Row>}
+          {l.disclosure && <Row label="Good to know">{l.disclosure}</Row>}
+        </dl>
+      </div>
+
+      <div className="inset">
+        <p>
+          We list services to help you find them. We don't give legal or medical advice, and we don't recommend one
+          service over another.
         </p>
       </div>
 
-      <dl className="facts">
-        {types && (
-          <>
-            <dt data-read="types">Who it's for</dt>
-            <dd data-read="types">{types}</dd>
-          </>
-        )}
-        <dt data-read="how">How</dt>
-        <dd data-read="how">{formatsText(l.formats)}</dd>
-        {l.hours && (
-          <>
-            <dt data-read="hours">When</dt>
-            <dd data-read="hours">{l.hours}</dd>
-          </>
-        )}
-        {address && (
-          <>
-            <dt data-read="address">Where</dt>
-            <dd data-read="address">{address}</dd>
-          </>
-        )}
-        {l.county && (
-          <>
-            <dt>County</dt>
-            <dd>{l.county} County</dd>
-          </>
-        )}
-        {website && (
-          <>
-            <dt>Website</dt>
-            <dd>
-              <a href={website} target="_blank" rel="noopener noreferrer">
-                {hostOf(website)}
-              </a>
-            </dd>
-          </>
-        )}
-        {l.email && (
-          <>
-            <dt>Email</dt>
-            <dd>
-              <a href={`mailto:${l.email}`}>{l.email}</a>
-            </dd>
-          </>
-        )}
-        {l.ownership && (
-          <>
-            <dt>Run by</dt>
-            <dd>{OWNERSHIP_LABELS[l.ownership]}</dd>
-          </>
-        )}
-        {l.disclosure && (
-          <>
-            <dt>Good to know</dt>
-            <dd>{l.disclosure}</dd>
-          </>
-        )}
-      </dl>
-
-      <ReportProblem listingId={l.id} />
+      <section className="about-listing" aria-labelledby="about-listing">
+        <h2 id="about-listing">About this listing</h2>
+        <p data-read="source">
+          Source:{' '}
+          {recordUrl ? (
+            <a href={recordUrl} target="_blank" rel="noopener noreferrer">
+              {l.source.name}
+            </a>
+          ) : (
+            l.source.name
+          )}
+        </p>
+        <p data-read="checked">{checked ? `Last checked ${checked}.` : 'Not checked yet.'}</p>
+        <ReportProblem listingId={l.id} />
+      </section>
     </>
+  )
+}
+
+function Row({ label, read, children }: { label: string; read?: string; children: ReactNode }) {
+  return (
+    <div className="summary-row" data-read={read}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function ExternalIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4 10 14" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
   )
 }
 

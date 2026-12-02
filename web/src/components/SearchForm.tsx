@@ -6,7 +6,16 @@ import { COUNTIES } from '../needs'
  * Search by name, and near a ZIP code or in a county. Searching adds a step to the browser history, so Back returns
  * to the search before. The ZIP wins when both a ZIP and a county are filled in.
  */
-export function SearchForm({ place = true, serverError }: { place?: boolean; serverError?: string | null }) {
+export function SearchForm({
+  place = true,
+  serverError,
+  ids,
+}: {
+  place?: boolean
+  serverError?: string | null
+  /** Ids for the name and ZIP fields, so a Change button outside the form can move focus to them. */
+  ids?: { q: string; zip: string }
+}) {
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [zip, setZip] = useState(params.get('zip') ?? '')
@@ -23,6 +32,8 @@ export function SearchForm({ place = true, serverError }: { place?: boolean; ser
     setError(null)
   }
   const id = useId()
+  const qId = ids?.q ?? `${id}-q`
+  const zipId = ids?.zip ?? `${id}-zip`
   const zipError = error ?? serverError ?? null
 
   const submit = (e: FormEvent) => {
@@ -51,9 +62,9 @@ export function SearchForm({ place = true, serverError }: { place?: boolean; ser
   return (
     <form className="place-search" onSubmit={submit} role="search" aria-label="Search">
       <div className="name-field">
-        <label htmlFor={`${id}-q`}>Name or words</label>
+        <label htmlFor={qId}>Name or words</label>
         <input
-          id={`${id}-q`}
+          id={qId}
           name="q"
           type="search"
           autoComplete="off"
@@ -69,9 +80,9 @@ export function SearchForm({ place = true, serverError }: { place?: boolean; ser
       {place && (
         <>
           <div>
-            <label htmlFor={`${id}-zip`}>ZIP code</label>
+            <label htmlFor={zipId}>ZIP code</label>
             <input
-              id={`${id}-zip`}
+              id={zipId}
               name="zip"
               inputMode="numeric"
               autoComplete="off"
