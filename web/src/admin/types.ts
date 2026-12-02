@@ -62,6 +62,9 @@ export type ProblemReport = Nullable<
   'details' | 'resolutionNote' | 'resolvedAt' | 'resolvedBy' | 'resourceName'
 >
 
+/** A topic's good places to start, as admins see them (Highlights.java). */
+export type CategoryHighlights = Schemas['HighlightsCategoryHighlights']
+
 export type ResourceType = Schemas['ResourceInput']['type']
 export type Format = Schemas['ResourceInput']['formats'][number]
 export type DementiaType = Schemas['ResourceInput']['dementiaTypes'][number]

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { listing } from '../test/fixtures'
-import { listingScript, phoneWords, questionsScript, splitSentences, timeWords, zipWords } from './script'
+import {
+  highlightsScript,
+  listingScript,
+  phoneWords,
+  questionsScript,
+  splitSentences,
+  timeWords,
+  zipWords,
+} from './script'
 import { localEnglishVoices, pickVoice } from './voices'
 
 describe('phoneWords', () => {
@@ -123,5 +131,31 @@ describe('local voices', () => {
     expect(pickVoice(voices)!.name).toBe('Test US')
     expect(pickVoice(voices, 'en-GB')!.name).toBe('Test UK')
     expect(pickVoice([voice('Test French', 'fr-FR', true)])).toBeNull()
+  })
+})
+
+describe('highlightsScript', () => {
+  it('reads the heading, then each place with its reason, how and phone', () => {
+    const chunks = highlightsScript([
+      {
+        reason: 'Can connect you to a group that fits',
+        listing: listing({ name: 'Test Help Line', formats: ['PHONE'], phone: '800-555-0100' }),
+      },
+    ])
+    expect(chunks.map((c) => c.id)).toEqual([
+      'start-title',
+      'start-intro',
+      'start-0-name',
+      'start-0-reason',
+      'start-0-how',
+      'start-0-phone',
+    ])
+    expect(chunks[0].text).toBe('Good places to start.')
+    expect(chunks[3].text).toBe('Can connect you to a group that fits.')
+    expect(chunks[5].text).toBe('Phone: eight zero zero, five five five, zero one zero zero.')
+  })
+
+  it('reads nothing when there are none', () => {
+    expect(highlightsScript([])).toEqual([])
   })
 })

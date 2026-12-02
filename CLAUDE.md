@@ -41,6 +41,15 @@ and [docs/architecture.md](docs/architecture.md) before code.
   one line says so.
 - **Numbered pages, not "Show more"** (Zach, 2026-11-30): ten per page, Back and Next, the page number in the URL
   (`?page=`), so every result is reachable and browser Back and shared links work.
+- **Good places to start** (Zach, 2026-12-02). Admins can highlight up to 3 listings per topic (category), shown above
+  the full list on page 1 only, under "Good places to start" with the intro "These can help you find the right
+  service." Only services whose job is pointing families to other help qualify (helplines, COAAA, the Alzheimer's
+  Association chapter), never one provider over its competitors: providers, facilities and studies can't be picked.
+  Single support groups may be picked (Zach, 2026-12-02).
+  Each has a short, plain reason families see (at most 120 characters). Highlighted listings also stay in the full list
+  in their usual place, so the list and its counts are the same on every page. Families see a highlight only while its
+  listing is live and fits their filters. Chosen in the admin screen (`/admin/highlights`); never set in seed data or
+  migrations. Table and change log in `V9`.
 - **Report a problem limits** (Zach, 2026-11-30): 5 per address and 20 per listing per hour, and a 1,000-per-hour
   total backstop that alerts instead of silently refusing.
 

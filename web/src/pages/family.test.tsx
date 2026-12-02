@@ -1,10 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import App from '../App'
 import { respond } from '../test/auth0'
-import type { Listing } from '../directory'
+import type { Highlight, Listing } from '../directory'
 import { axeViolations } from '../test/axe'
 import { bodyOf, listing, stubApi } from '../test/fixtures'
 
@@ -22,8 +22,14 @@ const COUNTS = [
   { code: 'home_care', label: 'Home care', local: 40, national: 0 },
 ]
 
-function page(local: Listing[], localTotal = local.length, national: Listing[] = [], localForType = 0) {
-  return { local, localTotal, localForType, national }
+function page(
+  local: Listing[],
+  localTotal = local.length,
+  national: Listing[] = [],
+  localForType = 0,
+  highlights: Highlight[] = [],
+) {
+  return { local, localTotal, localForType, national, highlights }
 }
 
 /** Shows the address bar, so a test can check what Back would come back to. */
@@ -385,6 +391,63 @@ describe('need page', () => {
     await user.click(screen.getByRole('button', { name: 'Change where' }))
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Type of help' })).toBeInTheDocument())
     expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows good places to start above the full list on page 1, with each reason', async () => {
+    const line = listing({ id: 'start-line', name: 'Test Help Line', type: 'HELPLINE', market: null, formats: ['PHONE'] })
+    const org = listing({ id: 'start-org', name: 'Test Aging Office', type: 'ORGANIZATION', phone: '614-555-0142' })
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page(
+        [org, listing({ id: 'g', name: 'Test Group' })],
+        2,
+        [line],
+        0,
+        [
+          { reason: 'Can connect you to a group that fits.', listing: line },
+          { reason: 'Can tell you what help you may qualify for.', listing: org },
+        ],
+      ),
+    })
+    renderAt('/help/support-groups')
+    const start = await screen.findByRole('region', { name: 'Good places to start' })
+    expect(within(start).getByText('These can help you find the right service.')).toBeInTheDocument()
+    expect(within(start).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Test Help Line',
+      'Test Aging Office',
+    ])
+    expect(within(start).getByText('Can connect you to a group that fits.')).toBeInTheDocument()
+    expect(within(start).getByRole('link', { name: 'Call Test Aging Office: 614-555-0142' })).toHaveAttribute(
+      'href',
+      'tel:+16145550142',
+    )
+    // Above the full list, which still has them in their usual place.
+    const local = screen.getByRole('region', { name: 'Help in Central Ohio' })
+    expect(start.compareDocumentPosition(local) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(local).getByRole('link', { name: 'Test Aging Office' })).toBeInTheDocument()
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows no good places to start when there are none, or past page 1', async () => {
+    const org = listing({ id: 'start-org', name: 'Test Aging Office', type: 'ORGANIZATION' })
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'g', name: 'Test Group' })], 1),
+    })
+    renderAt('/help/support-groups')
+    await screen.findByRole('link', { name: 'Test Group' })
+    expect(screen.queryByRole('heading', { name: 'Good places to start' })).not.toBeInTheDocument()
+
+    cleanup()
+    stubApi({
+      'GET /api/public/category-counts': COUNTS,
+      'GET /api/public/resources': page([listing({ id: 'g', name: 'Test Group' })], 30, [], 0, [
+        { reason: 'Helps.', listing: org },
+      ]),
+    })
+    renderAt('/help/support-groups?page=2')
+    await screen.findByRole('link', { name: 'Test Group' })
+    expect(screen.queryByRole('heading', { name: 'Good places to start' })).not.toBeInTheDocument()
   })
 
   it('shows a page-not-found for a need that does not exist', () => {

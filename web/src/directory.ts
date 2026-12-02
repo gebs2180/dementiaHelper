@@ -58,7 +58,19 @@ export function isTrial(listing: Pick<Listing, 'categories'>) {
  * localTotal: how many local listings match in all; local holds one page of them, nearest first. With a dementia type,
  * the localForType listings tagged for it come first, and national ones tagged for it come first too.
  */
-export type SearchResult = { local: Listing[]; localTotal: number; localForType: number; national: Listing[] }
+export type SearchResult = {
+  local: Listing[]
+  localTotal: number
+  localForType: number
+  national: Listing[]
+  /** Good places to start: on page 1 of a topic only, at most 3, each with the reason an admin wrote. */
+  highlights: Highlight[]
+}
+/**
+ * A good place to start (Zach, 2026-12-02): a service whose job is pointing families to other help, chosen by an admin,
+ * with a short reason families read. Never one provider chosen over others.
+ */
+export type Highlight = { reason: string; listing: Listing }
 /** How many listings families can see in a category: in the pilot market, and national (phone and online). */
 export type CategoryCount = Schemas['DirectoryCategoryCount']
 type SearchQuery = NonNullable<operations['search']['parameters']['query']>

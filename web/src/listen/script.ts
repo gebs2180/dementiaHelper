@@ -1,4 +1,4 @@
-import type { Listing } from '../directory'
+import type { Highlight, Listing } from '../directory'
 import { dementiaTypesText, formatsText, longDate, telHref } from '../format'
 
 /*
@@ -142,4 +142,28 @@ export function questionsScript(
       ...stage.questions.map((q) => ({ id: q.id, text: `${sentence(q.question)} ${sentence(q.hint)}` })),
     ]),
   ]
+}
+
+/** The heading and intro of "Good places to start", shared by the page and the script so the two never disagree. */
+export const START_TITLE = 'Good places to start'
+export const START_INTRO = 'These can help you find the right service.'
+
+/**
+ * "Good places to start": the heading and intro, then each one's name, the reason it is here, how to reach it, and its
+ * phone number. Ids are `start-…`, matching the `data-read` marks in the section.
+ */
+export function highlightsScript(highlights: readonly Highlight[]): Chunk[] {
+  if (highlights.length === 0) return []
+  const chunks: Chunk[] = [
+    { id: 'start-title', text: sentence(START_TITLE) },
+    { id: 'start-intro', text: sentence(START_INTRO) },
+  ]
+  highlights.forEach(({ listing: l, reason }, i) => {
+    const say = (part: string, text: string) => chunks.push({ id: `start-${i}-${part}`, text: sentence(text) })
+    say('name', l.name)
+    say('reason', reason)
+    if (l.formats.length) say('how', `How: ${formatsText(l.formats)}`)
+    if (l.phone && l.type !== 'TRIAL') say('phone', `Phone: ${phoneWords(l.phone)}`)
+  })
+  return chunks
 }
