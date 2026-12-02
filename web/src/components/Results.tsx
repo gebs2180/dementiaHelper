@@ -16,6 +16,7 @@ import {
   type Filters,
 } from '../filters'
 import { ChevronLeft, ChevronRight, Loading } from '../ui'
+import { GoodPlacesToStart } from './GoodPlacesToStart'
 import { ListingCard } from './ListingCard'
 import { SearchForm } from './SearchForm'
 
@@ -189,6 +190,7 @@ export function Results({ categories, helpTypes, nationalOnly = false, trials = 
       )}
       {result && (
         <>
+          {f.page === 1 && <GoodPlacesToStart highlights={result.highlights ?? []} />}
           {!nationalOnly && (
             <section aria-labelledby="local-title" className="results-section">
               <h2 id="local-title" ref={heading} tabIndex={-1}>

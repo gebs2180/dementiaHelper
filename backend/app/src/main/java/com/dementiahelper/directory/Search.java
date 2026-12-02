@@ -1,10 +1,15 @@
 package com.dementiahelper.directory;
 
 import com.dementiahelper.api.ApiException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -58,8 +63,17 @@ class Search {
      *                 a type
      * @param national phone and online listings for anyone, by name (at most 100); with a dementia type, the ones
      *                 tagged for it first
+     * @param highlights "Good places to start" (Zach, 2026-12-02): on the first page of a search by category, up to 3
+     *                 listings an admin chose for those categories, in the admin's order, each with its reason. Only
+     *                 live ones (not stale) that fit every other filter here, so a family in one county is never shown
+     *                 a group in another. They also appear in local or national in their usual place. Empty otherwise
      */
-    record Result(List<Listing> local, int localTotal, int localForType, List<Listing> national) {
+    record Result(List<Listing> local, int localTotal, int localForType, List<Listing> national,
+                  List<Highlight> highlights) {
+    }
+
+    /** A good place to start, and the reason an admin gave, which families see. */
+    record Highlight(String reason, Listing listing) {
     }
 
     private record Origin(double latitude, double longitude) {
@@ -138,12 +152,13 @@ class Search {
                 .params(params).param("limit", MAX_LIMIT)
                 .query((rs, n) -> ResourceRows.listing(ResourceRows.view(rs), labels, null)).list();
 
-        List<String> localWhere = new ArrayList<>(where);
+        // What makes a listing local to this search: the market, and the county or distance if given.
+        List<String> localOnly = new ArrayList<>();
         Map<String, Object> localParams = new LinkedHashMap<>(params);
-        localWhere.add("r.market = :market");
+        localOnly.add("r.market = :market");
         localParams.put("market", q.market() == null || q.market().isBlank() ? defaultMarket : q.market().trim());
         if (q.county() != null && !q.county().isBlank()) {
-            localWhere.add("lower(r.county) = lower(:county)");
+            localOnly.add("lower(r.county) = lower(:county)");
             localParams.put("county", q.county().trim());
         }
         String select = ResourceRows.SELECT;
@@ -152,12 +167,14 @@ class Search {
             String point = "ST_SetSRID(ST_MakePoint(:originLongitude, :originLatitude), 4326)::geography";
             select = select.replaceFirst("select ", "select ST_Distance(r.location, " + point + ") / " + METERS_PER_MILE
                     + " as distance_miles, ");
-            localWhere.add("(r.location is null or ST_DWithin(r.location, " + point + ", :meters))");
+            localOnly.add("(r.location is null or ST_DWithin(r.location, " + point + ", :meters))");
             localParams.put("originLatitude", origin.latitude());
             localParams.put("originLongitude", origin.longitude());
             localParams.put("meters", radius * METERS_PER_MILE);
             order = "distance_miles nulls last, lower(r.name), r.id";
         }
+        List<String> localWhere = new ArrayList<>(where);
+        localWhere.addAll(localOnly);
         boolean withDistance = origin != null;
         String forType = byType ? "count(*) filter (where :dementiaType = any (r.dementia_types))" : "0";
         int[] totals = jdbc.sql("select count(*) as total, " + forType + " as for_type from resource r where "
@@ -166,15 +183,40 @@ class Search {
         List<Listing> local = jdbc.sql(select + " where " + String.join(" and ", localWhere) + " order by " + typeFirst + order
                         + " limit :limit offset :offset")
                 .params(localParams).param("limit", limit).param("offset", offset)
-                .query((rs, n) -> {
-                    Double miles = null;
-                    if (withDistance) {
-                        double d = rs.getDouble("distance_miles");
-                        miles = rs.wasNull() ? null : Math.round(d * 10) / 10.0;
-                    }
-                    return ResourceRows.listing(ResourceRows.view(rs), labels, miles);
-                }).list();
-        return new Result(local, totals[0], totals[1], national);
+                .query((rs, n) -> ResourceRows.listing(ResourceRows.view(rs), labels, miles(rs, withDistance))).list();
+
+        List<Highlight> highlights = List.of();
+        if (!categories.isEmpty() && offset == 0) {
+            // Same filters as the lists, but live only (a stale listing isn't a good place to start), and either
+            // national or local to this search.
+            List<String> highlightWhere = new ArrayList<>(where);
+            highlightWhere.add("r.status = 'LIVE'");
+            // Still in the category it was highlighted for: an edit may have taken it out.
+            highlightWhere.add("exists (select 1 from resource_category hrc where hrc.resource_id = r.id"
+                    + " and hrc.category = h.category)");
+            highlightWhere.add("(r.market is null or (" + String.join(" and ", localOnly) + "))");
+            highlights = jdbc.sql(select.replaceFirst("select ", "select h.reason as highlight_reason, ")
+                            + " join category_highlight h on h.resource_id = r.id and h.category = any (cast(:categories as text[]))"
+                            + " join category hc on hc.code = h.category"
+                            + " where " + String.join(" and ", highlightWhere)
+                            + " order by hc.sort_order, h.position")
+                    .params(localParams)
+                    .query((rs, n) -> new Highlight(rs.getString("highlight_reason"),
+                            ResourceRows.listing(ResourceRows.view(rs), labels, miles(rs, withDistance))))
+                    .list();
+            // A listing highlighted in two of the categories shows once; a topic of two categories still shows 3 at most.
+            Set<UUID> seen = new HashSet<>();
+            highlights = highlights.stream().filter(h -> seen.add(h.listing().id())).limit(Highlights.MAX).toList();
+        }
+        return new Result(local, totals[0], totals[1], national, highlights);
+    }
+
+    private static Double miles(ResultSet rs, boolean withDistance) throws SQLException {
+        if (!withDistance) {
+            return null;
+        }
+        double d = rs.getDouble("distance_miles");
+        return rs.wasNull() ? null : Math.round(d * 10) / 10.0;
     }
 
     /**

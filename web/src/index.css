@@ -1107,6 +1107,63 @@ label + .hint {
   color: var(--tag-warn-fg);
 }
 
+/*
+ * Good places to start (Zach, 2026-12-02): a tinted panel with the brand edge, like an NHS care card, so it reads as
+ * a separate starting point above the full list rather than the top of a ranking.
+ */
+.start {
+  background: var(--brand-tint);
+  border-left: 8px solid var(--brand);
+  padding: 1rem 1rem 0.25rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.start > h2 {
+  margin-top: 0;
+}
+
+/* On a phone, give the cards the width: less padding around them. */
+@media (max-width: 40em) {
+  .start {
+    border-left-width: 6px;
+    padding: 0.75rem 0.5rem 0.25rem;
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+  }
+
+  .start > h2,
+  .start > p,
+  .start > .listen {
+    padding: 0 0.25rem;
+  }
+}
+
+.start > p {
+  margin: 0 0 0.75rem;
+}
+
+.start-list {
+  list-style: none;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.start-list li + li {
+  margin: 0;
+}
+
+/* At the largest text on a phone a long word in a name must wrap, not push the card past the panel. */
+.start-list > li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.start-card .start-reason {
+  font-size: 1.1875rem;
+}
+
 /* Numbered pages */
 
 .pager {
@@ -1457,4 +1514,47 @@ main .needs a[data-reading] {
   .helpbar a {
     border: 2px solid ButtonText;
   }
+}
+
+/* Admin: good places to start */
+.field {
+  margin: 0 0 1rem;
+}
+
+.field label {
+  display: block;
+}
+
+.highlight-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.highlight-list > li + li {
+  margin-top: 0.75rem;
+}
+
+.highlight-list h3 {
+  margin-top: 0;
+}
+
+.highlight-list .row > button {
+  margin-top: 0;
+}
+
+.pick-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.pick-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--divider);
 }

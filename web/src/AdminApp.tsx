@@ -2,6 +2,7 @@ import { useAuth0 } from '@auth0/auth0-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router'
 import { AdminHome } from './admin/AdminHome'
+import { HighlightsPage } from './admin/HighlightsPage'
 import { ListingsPage } from './admin/ListingsPage'
 import { ReportsQueue } from './admin/ReportsQueue'
 import { ResourceEditor } from './admin/ResourceEditor'
@@ -94,9 +95,14 @@ function SignedIn({ who, onSignOut }: { who: string | undefined; onSignOut: () =
               </NavLink>
             </li>
             {isAdmin(me) && (
-              <li>
-                <NavLink to="/admin/listings/new">Add a listing</NavLink>
-              </li>
+              <>
+                <li>
+                  <NavLink to="/admin/listings/new">Add a listing</NavLink>
+                </li>
+                <li>
+                  <NavLink to="/admin/highlights">Good places to start</NavLink>
+                </li>
+              </>
             )}
           </ul>
         </nav>
@@ -120,6 +126,7 @@ function SignedIn({ who, onSignOut }: { who: string | undefined; onSignOut: () =
           <Route path="/admin/listings" element={<ListingsPage />} />
           <Route path="/admin/listings/new" element={<ResourceEditor />} />
           <Route path="/admin/listings/:id" element={<ResourceEditor />} />
+          {isAdmin(me) && <Route path="/admin/highlights" element={<HighlightsPage />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       )}

@@ -249,6 +249,115 @@ describe('listing editor', () => {
   })
 })
 
+describe('good places to start', () => {
+  const saved = {
+    position: 1,
+    resourceId: 'line',
+    name: 'Test Help Line',
+    type: 'HELPLINE' as const,
+    status: 'LIVE' as const,
+    shown: true,
+    reason: 'Can connect you to a group that fits.',
+    setAt: '2026-12-01T12:00:00Z',
+  }
+  const topics = [
+    { category: 'support_group', label: 'Support groups', highlights: [saved] },
+    { category: 'care_consultation', label: 'Care consultation', highlights: [] },
+  ]
+
+  it('shows the rule, adds a listing with a reason, reorders, and saves them in order', async () => {
+    const user = userEvent.setup()
+    const office = resourceView({
+      id: 'office',
+      resource: resource({ name: 'Test Aging Office', type: 'ORGANIZATION', categories: ['support_group'] }),
+    })
+    const provider = resourceView({
+      id: 'prov',
+      resource: resource({ name: 'Test Provider', type: 'PROVIDER', categories: ['support_group'] }),
+    })
+    const elsewhere = resourceView({
+      id: 'else',
+      resource: resource({ name: 'Test Elsewhere', type: 'ORGANIZATION', categories: ['home_care'] }),
+    })
+    const fetchMock = stubApi({
+      'GET /api/me': ADMIN,
+      'GET /api/admin/highlights': topics,
+      'GET /api/review/resources': [office, provider, elsewhere],
+      'PUT /api/admin/highlights/support_group': (_url: URL, init: RequestInit | undefined) =>
+        respond(200, {
+          category: 'support_group',
+          label: 'Support groups',
+          highlights: JSON.parse(String(init?.body)).highlights.map(
+            (h: { resourceId: string; reason: string }, i: number) => ({
+              ...saved,
+              position: i + 1,
+              resourceId: h.resourceId,
+              name: h.resourceId === 'office' ? 'Test Aging Office' : 'Test Help Line',
+              reason: h.reason,
+            }),
+          ),
+        }),
+    })
+    renderAt('/admin/highlights')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Good places to start' })).toBeInTheDocument()
+    expect(screen.getByText(/Only services whose job is pointing families to other help/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Topic' })).toHaveDisplayValue('Support groups (1 of 3)')
+    expect(screen.getByRole('textbox', { name: /Reason families see for Test Help Line/ })).toHaveValue(saved.reason)
+
+    await user.click(screen.getByRole('button', { name: 'Find' }))
+    // Only live listings in the topic that point to other help.
+    expect(await screen.findByRole('button', { name: 'Add Test Aging Office' })).toBeInTheDocument()
+    expect(screen.queryByText('Test Provider')).not.toBeInTheDocument()
+    expect(screen.queryByText('Test Elsewhere')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add Test Aging Office' }))
+
+    const save = screen.getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+    expect(screen.getByText('Each one needs a reason.')).toBeInTheDocument()
+    await user.type(
+      screen.getByRole('textbox', { name: /Reason families see for Test Aging Office/ }),
+      'Can tell you what help you may qualify for.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Move up Test Aging Office' }))
+    await user.click(save)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved. Support groups now has 2 of 3.')
+    const put = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'PUT')!
+    expect(bodyOf(put)).toEqual({
+      highlights: [
+        { resourceId: 'office', reason: 'Can tell you what help you may qualify for.' },
+        { resourceId: 'line', reason: 'Can connect you to a group that fits.' },
+      ],
+    })
+  })
+
+  it('removes one, and says why a saved one is hidden from families', async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubApi({
+      'GET /api/me': ADMIN,
+      'GET /api/admin/highlights': [
+        { ...topics[0], highlights: [{ ...saved, status: 'STALE', shown: false }] },
+        topics[1],
+      ],
+      'PUT /api/admin/highlights/support_group': { category: 'support_group', label: 'Support groups', highlights: [] },
+    })
+    renderAt('/admin/highlights?topic=support_group')
+    expect(await screen.findByText(/Stale, so families don’t see it/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Remove Test Help Line' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('None yet. Families see the full list only.')).toBeInTheDocument()
+    const put = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'PUT')!
+    expect(bodyOf(put)).toEqual({ highlights: [] })
+  })
+
+  it('is for admins only', async () => {
+    stubApi({ 'GET /api/me': REVIEWER })
+    renderAt('/admin/highlights')
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Good places to start' })).not.toBeInTheDocument()
+  })
+})
+
 describe('listing form rules', () => {
   it('round-trips a listing and turns blanks into nulls', () => {
     const r = resource({ location: { latitude: 39.9, longitude: -83 }, county: 'Franklin' })

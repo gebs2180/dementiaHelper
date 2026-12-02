@@ -1,6 +1,17 @@
 {
   "components" : {
     "schemas" : {
+      "AdminHighlightControllerSetRequest" : {
+        "properties" : {
+          "highlights" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HighlightsChoice"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "highlights" ]
+      },
       "AdminResourceControllerRetireRequest" : {
         "properties" : {
           "version" : {
@@ -54,6 +65,69 @@
           }
         },
         "required" : [ "code", "label", "local", "national" ]
+      },
+      "HighlightsAdminHighlight" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "resourceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "setAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "shown" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "LIVE", "STALE", "RETIRED" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "ORGANIZATION", "SUPPORT_GROUP", "HELPLINE", "PROGRAM", "PROVIDER", "FACILITY", "TRIAL" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "position", "reason", "resourceId", "setAt", "shown", "status", "type" ]
+      },
+      "HighlightsCategoryHighlights" : {
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "highlights" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HighlightsAdminHighlight"
+            },
+            "type" : "array"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "category", "highlights", "label" ]
+      },
+      "HighlightsChoice" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "resourceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "resourceId" ]
       },
       "IngestAdminControllerSourceStatus" : {
         "properties" : {
@@ -582,8 +656,25 @@
         },
         "required" : [ "createdAt", "id", "lastVerifiedAt", "lastVerifiedBy", "resource", "source", "sourceId", "sourceName", "status", "updatedAt", "version" ]
       },
+      "SearchHighlight" : {
+        "properties" : {
+          "listing" : {
+            "$ref" : "#/components/schemas/Listing"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "listing", "reason" ]
+      },
       "SearchResult" : {
         "properties" : {
+          "highlights" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SearchHighlight"
+            },
+            "type" : "array"
+          },
           "local" : {
             "items" : {
               "$ref" : "#/components/schemas/Listing"
@@ -605,7 +696,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "local", "localForType", "localTotal", "national" ]
+        "required" : [ "highlights", "local", "localForType", "localTotal", "national" ]
       },
       "SeedImportResult" : {
         "properties" : {
@@ -727,6 +818,121 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/highlights" : {
+      "get" : {
+        "operationId" : "allHighlights",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HighlightsCategoryHighlights"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-highlight-controller" ]
+      }
+    },
+    "/api/admin/highlights/{category}" : {
+      "get" : {
+        "operationId" : "categoryHighlights",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "category",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HighlightsCategoryHighlights"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-highlight-controller" ]
+      },
+      "put" : {
+        "operationId" : "setHighlights",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "category",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminHighlightControllerSetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HighlightsCategoryHighlights"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-highlight-controller" ]
+      }
+    },
+    "/api/admin/highlights/{category}/{resourceId}" : {
+      "delete" : {
+        "operationId" : "removeHighlight",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "category",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HighlightsCategoryHighlights"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "admin-highlight-controller" ]
+      }
+    },
     "/api/admin/ingest/runs" : {
       "get" : {
         "operationId" : "listRuns",
