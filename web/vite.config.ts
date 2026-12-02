@@ -16,7 +16,7 @@ export default defineConfig({
         short_name: 'Trailmark Care',
         description: 'Free, checked help for families living with dementia: support groups, helplines and care services',
         theme_color: '#2f5d3a',
-        background_color: '#fbf8f2',
+        background_color: '#f4f3ef',
         display: 'standalone',
         start_url: '/',
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],

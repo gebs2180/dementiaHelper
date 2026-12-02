@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useSearchParams } from 'react-router'
 import { ApiError } from '../api'
 import { isTrial, search, type CategoryCount, type Listing, type Search, type SearchResult } from '../directory'
@@ -14,7 +15,7 @@ import {
   type DementiaKey,
   type Filters,
 } from '../filters'
-import { Loading } from '../ui'
+import { ChevronLeft, ChevronRight, Loading } from '../ui'
 import { ListingCard } from './ListingCard'
 import { SearchForm } from './SearchForm'
 
@@ -29,6 +30,12 @@ type Props = {
 }
 
 type Loaded = { key: string; result: SearchResult | null; error: { message: string; zip: boolean } | null }
+
+function placeText(f: Filters) {
+  if (f.place.zip) return `Within ${f.miles} miles of ${f.place.zip}`
+  if (f.place.county) return `${f.place.county} County`
+  return 'Anywhere in Central Ohio'
+}
 
 function where(f: Filters) {
   if (f.place.zip) return `near ${f.place.zip}`
@@ -61,6 +68,30 @@ export function Results({ categories, helpTypes, nationalOnly = false, trials = 
   const searchKey = JSON.stringify({ ...query, offset: 0 })
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  // The search and filters sit in a panel the summary's Change buttons open, closed once something has been searched.
+  const base = useId()
+  const ids = {
+    panel: `${base}-refine`,
+    q: `${base}-q`,
+    zip: `${base}-zip`,
+    format: `${base}-format`,
+    type: `${base}-type`,
+    cat: `${base}-cat`,
+  }
+  const [open, setOpen] = useState(!nationalOnly && !f.q && !f.place.zip && !f.place.county)
+  const opener = useRef<HTMLElement | null>(null)
+  // Change opens the panel and moves focus to the field it names, so the panel has to be on screen first.
+  const change = (field: string) => (e: MouseEvent<HTMLButtonElement>) => {
+    opener.current = e.currentTarget
+    flushSync(() => setOpen(true))
+    document.getElementById(field)?.focus()
+  }
+  const done = () => {
+    setOpen(false)
+    const back = opener.current
+    if (back?.isConnected) back.focus()
+    else heading.current?.focus()
+  }
   const shown = useRef<{ page: number; searchKey: string } | null>(null)
 
   useEffect(() => {
@@ -99,11 +130,57 @@ export function Results({ categories, helpTypes, nationalOnly = false, trials = 
 
   const type = f.type
   const pages = result ? Math.max(1, Math.ceil(result.localTotal / PAGE)) : 1
+  // A ZIP code the server doesn't know is shown in the form, so the form opens for it.
+  const panelOpen = open || !!error?.zip
+  const catLabel = helpTypes?.find((c) => c.code === cat)?.label
+
+  const rows: { label: string; value: string; field: string }[] = [
+    ...(nationalOnly ? [] : [{ label: 'Where', value: placeText(f), field: ids.zip }]),
+    ...(f.q ? [{ label: 'Name or words', value: `“${f.q}”`, field: ids.q }] : []),
+    { label: 'Kind of dementia', value: f.type ? DEMENTIA_TYPES[f.type].label : 'All kinds', field: ids.type },
+    { label: 'How to get help', value: f.format ? FORMATS[f.format].label : 'Any way', field: ids.format },
+    ...(helpTypes && helpTypes.length > 1
+      ? [{ label: 'Type of help', value: catLabel ?? 'All types', field: ids.cat }]
+      : []),
+  ]
 
   return (
     <>
-      <SearchForm place={!nationalOnly} serverError={error?.zip ? error.message : null} />
-      <FilterBar filters={f} helpTypes={helpTypes} nationalOnly={nationalOnly} />
+      <div className="summary ruled">
+        <dl>
+          {rows.map((row) => (
+            <div className="summary-row" key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+              <dd className="summary-action">
+                <button
+                  type="button"
+                  className="link"
+                  aria-expanded={panelOpen}
+                  aria-controls={ids.panel}
+                  onClick={change(row.field)}
+                >
+                  Change{' '}
+                  <span className="visually-hidden">{row.label.toLowerCase()}</span>
+                </button>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="refine" id={ids.panel} hidden={!panelOpen}>
+        <SearchForm
+          place={!nationalOnly}
+          serverError={error?.zip ? error.message : null}
+          ids={{ q: ids.q, zip: ids.zip }}
+        />
+        <FilterBar filters={f} helpTypes={helpTypes} nationalOnly={nationalOnly} ids={ids} />
+        {open && (
+          <button type="button" className="secondary refine-done" onClick={done}>
+            Done
+          </button>
+        )}
+      </div>
       {!current && <Loading />}
       {error && !error.zip && (
         <p className="error" role="alert">
@@ -113,9 +190,8 @@ export function Results({ categories, helpTypes, nationalOnly = false, trials = 
       {result && (
         <>
           {!nationalOnly && (
-            <section aria-labelledby="local-title">
-              <h2 id="local-title" className="stage" ref={heading} tabIndex={-1}>
-                <span className="blaze" aria-hidden="true" />
+            <section aria-labelledby="local-title" className="results-section">
+              <h2 id="local-title" ref={heading} tabIndex={-1}>
                 {f.place.zip ? `Nearest to ${f.place.zip}` : `Help ${where(f)}`}
               </h2>
               <p className="count" role="status">
@@ -141,9 +217,8 @@ export function Results({ categories, helpTypes, nationalOnly = false, trials = 
               {pages > 1 && <Pager current={f.page} last={pages} />}
             </section>
           )}
-          <section aria-labelledby="national-title">
-            <h2 id="national-title" className="stage">
-              <span className="blaze" aria-hidden="true" />
+          <section aria-labelledby="national-title" className="results-section">
+            <h2 id="national-title">
               {nationalOnly ? 'Anywhere in the U.S.' : 'By phone or online, from anywhere'}
             </h2>
             {result.national.length === 0 ? (
@@ -183,10 +258,10 @@ function TypeSplit({
   trial: boolean
   noneYet: boolean | undefined
 }) {
-  const cards = (list: Listing[], level: 3 | 4) => (
+  const cards = (list: Listing[], level: 3 | 4, forTypeLabel?: string) => (
     <ul className="cards">
       {list.map((l) => (
-        <ListingCard key={l.id} listing={l} trial={trial || isTrial(l)} level={level} />
+        <ListingCard key={l.id} listing={l} trial={trial || isTrial(l)} level={level} forType={forTypeLabel} />
       ))}
     </ul>
   )
@@ -200,7 +275,7 @@ function TypeSplit({
       {just.length > 0 && (
         <>
           <h3 className="group">For {name}</h3>
-          {cards(just, 4)}
+          {cards(just, 4, DEMENTIA_TYPES[type].label)}
         </>
       )}
       {general.length > 0 && (
@@ -234,9 +309,10 @@ function Pager({ current, last }: { current: number; last: number }) {
     <nav className="pager" aria-label="Pages of results">
       <ul>
         {current > 1 && (
-          <li className="step">
-            <Link className="btn secondary" to={to(Math.min(current - 1, last))}>
-              Back
+          <li className="step prev">
+            <Link to={to(Math.min(current - 1, last))} rel="prev">
+              <ChevronLeft size={18} />
+              Previous page
             </Link>
           </li>
         )}
@@ -247,21 +323,17 @@ function Pager({ current, last }: { current: number; last: number }) {
             </li>
           ) : (
             <li key={n}>
-              <Link
-                className={n === current ? 'btn' : 'btn secondary'}
-                to={to(n)}
-                aria-current={n === current ? 'page' : undefined}
-                aria-label={`Page ${n}`}
-              >
+              <Link to={to(n)} aria-current={n === current ? 'page' : undefined} aria-label={`Page ${n}`}>
                 {n}
               </Link>
             </li>
           ),
         )}
         {current < last && (
-          <li className="step">
-            <Link className="btn secondary" to={to(current + 1)}>
-              Next
+          <li className="step next">
+            <Link to={to(current + 1)} rel="next">
+              Next page
+              <ChevronRight size={18} />
             </Link>
           </li>
         )}
@@ -291,10 +363,12 @@ function FilterBar({
   filters: f,
   helpTypes,
   nationalOnly,
+  ids,
 }: {
   filters: Filters
   helpTypes: CategoryCount[] | null
   nationalOnly: boolean
+  ids: { format: string; type: string; cat: string }
 }) {
   const [, setParams] = useSearchParams()
   const id = useId()
@@ -317,8 +391,8 @@ function FilterBar({
         </div>
       )}
       <div>
-        <label htmlFor={`${id}-format`}>How to get help</label>
-        <select id={`${id}-format`} value={f.format ?? ''} onChange={(e) => set('format', e.target.value || undefined)}>
+        <label htmlFor={ids.format}>How to get help</label>
+        <select id={ids.format} value={f.format ?? ''} onChange={(e) => set('format', e.target.value || undefined)}>
           <option value="">Any way</option>
           {formats.map(([k, v]) => (
             <option key={k} value={k}>
@@ -328,9 +402,9 @@ function FilterBar({
         </select>
       </div>
       <div>
-        <label htmlFor={`${id}-type`}>Kind of dementia</label>
+        <label htmlFor={ids.type}>Kind of dementia</label>
         <select
-          id={`${id}-type`}
+          id={ids.type}
           value={f.type ?? ''}
           onChange={(e) => set('type', e.target.value || undefined)}
           aria-describedby={`${id}-type-hint`}
@@ -348,8 +422,8 @@ function FilterBar({
       </div>
       {helpTypes && helpTypes.length > 1 && (
         <div>
-          <label htmlFor={`${id}-cat`}>Type of help</label>
-          <select id={`${id}-cat`} value={f.cat ?? ''} onChange={(e) => set('cat', e.target.value || undefined)}>
+          <label htmlFor={ids.cat}>Type of help</label>
+          <select id={ids.cat} value={f.cat ?? ''} onChange={(e) => set('cat', e.target.value || undefined)}>
             <option value="">All types</option>
             {helpTypes.map((c) => (
               <option key={c.code} value={c.code}>

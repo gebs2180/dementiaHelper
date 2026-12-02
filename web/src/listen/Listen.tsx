@@ -52,8 +52,11 @@ function highlight(id: string) {
   els[0]?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
 }
 
-/** `what` finishes the button's name for screen readers: "Listen to this listing". */
-export function Listen({ chunks, what }: { chunks: readonly Chunk[]; what: string }) {
+/**
+ * `what` finishes the button's name: "Listen to this listing". It is for screen readers only unless `showWhat`, as on
+ * the home page's "Listen to this page".
+ */
+export function Listen({ chunks, what, showWhat = false }: { chunks: readonly Chunk[]; what: string; showWhat?: boolean }) {
   const voice = useLocalVoice()
   const [state, setState] = useState<State>('idle')
   const [speed, setSpeed] = useState<Speed>(savedSpeed)
@@ -162,24 +165,27 @@ export function Listen({ chunks, what }: { chunks: readonly Chunk[]; what: strin
   return (
     <div className="listen">
       <div className="listen-controls">
-        <button type="button" className="listen-main" onClick={onMain}>
+        <button type="button" className="listen-main outline" onClick={onMain}>
           {main.icon}
-          {main.label}
-          {main.hidden && (
-            <>
-              {' '}
-              <span className="visually-hidden">{main.hidden}</span>
-            </>
-          )}
+          <span>
+            {main.label}
+            {main.hidden && (
+              <>
+                {' '}
+                <span className={showWhat && state === 'idle' ? undefined : 'visually-hidden'}>{main.hidden}</span>
+              </>
+            )}
+          </span>
         </button>
         {state !== 'idle' && (
-          <button type="button" className="secondary" onClick={stop}>
+          <button type="button" className="outline" onClick={stop}>
             <StopIcon />
             Stop{' '}
             <span className="visually-hidden">reading</span>
           </button>
         )}
       </div>
+      {state !== 'idle' && (
       <div className="listen-speed" role="group" aria-labelledby={speedLabel}>
         <span id={speedLabel} className="listen-speed-label">
           Speed
@@ -188,7 +194,7 @@ export function Listen({ chunks, what }: { chunks: readonly Chunk[]; what: strin
           <button
             key={s.id}
             type="button"
-            className="secondary"
+            className="outline"
             aria-pressed={speed === s.id}
             onClick={() => chooseSpeed(s.id)}
           >
@@ -196,6 +202,7 @@ export function Listen({ chunks, what }: { chunks: readonly Chunk[]; what: strin
           </button>
         ))}
       </div>
+      )}
     </div>
   )
 }

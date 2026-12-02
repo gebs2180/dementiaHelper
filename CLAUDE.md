@@ -29,8 +29,9 @@ and [docs/architecture.md](docs/architecture.md) before code.
 - **No sign-in for families** (Zach, 2026-11-30). We store nothing about a user's diagnosis or health. Admin and
   reviewers sign in with Auth0; ADMIN needs MFA.
 - **PWA first; Capacitor for the app stores later** (Zach, 2026-11-30).
-- **Design direction: B · Trail** (Zach, 2026-11-30): deep green header, warm paper background, serif headings, a
-  dark help bar pinned to the bottom. Prototypes in [docs/design/prototypes.html](docs/design/prototypes.html).
+- **Design direction: service-style, NHS/GOV.UK patterns with Trailmark green, Atkinson Hyperlegible** (Zach,
+  2026-12-01), replacing B · Trail (2026-11-30). Their patterns only, none of their logos or names. Tokens are at the
+  top of `web/src/index.css`; the canvas and screenshots are listed in [docs/design/README.md](docs/design/README.md).
 - **Stack: Combpatible's** (Zach, 2026-11-30), with PostGIS in place of pgvector and no photo storage.
 - **Data: a curated database, not live AI search** (Zach, 2026-11-30). Official APIs sync automatically; crawled or
   LLM-extracted changes wait for human review. See [docs/architecture.md](docs/architecture.md).

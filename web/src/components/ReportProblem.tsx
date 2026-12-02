@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { ApiError } from '../api'
 import { reportProblem, type ReportReason } from '../directory'
 import { REASON_LABELS } from '../format'
@@ -16,6 +17,7 @@ export function ReportProblem({ listingId }: { listingId: string }) {
   const [error, setError] = useState<string | null>(null)
   const reasonRef = useRef<HTMLSelectElement>(null)
   const resultRef = useRef<HTMLParagraphElement>(null)
+  const openerRef = useRef<HTMLButtonElement>(null)
 
   // Opening the form moves focus into it; sending moves focus to the thank-you.
   useEffect(() => {
@@ -43,21 +45,29 @@ export function ReportProblem({ listingId }: { listingId: string }) {
   }
 
   return (
-    <section className="panel" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>Report a problem</h2>
+    <div className="report">
       {state === 'sent' ? (
         <p className="success" role="status" tabIndex={-1} ref={resultRef}>
           Thank you. Our team will check this listing.
         </p>
       ) : !open ? (
-        <>
-          <p>Is something wrong or out of date here? Tell us and we will check it.</p>
-          <button type="button" className="secondary" onClick={() => setOpen(true)}>
+        <p>
+          <button
+            ref={openerRef}
+            type="button"
+            className="link"
+            onClick={() => setOpen(true)}
+            aria-describedby={`${id}-why`}
+          >
             Report a problem
-          </button>
-        </>
+          </button>{' '}
+          <span id={`${id}-why`} className="secondary-text">
+            if something here is wrong or out of date.
+          </span>
+        </p>
       ) : (
-        <form onSubmit={submit} noValidate>
+        <form className="panel" onSubmit={submit} noValidate aria-labelledby={`${id}-title`}>
+          <h3 id={`${id}-title`}>Report a problem</h3>
           <label htmlFor={`${id}-reason`}>What is wrong?</label>
           <select
             id={`${id}-reason`}
@@ -89,16 +99,24 @@ export function ReportProblem({ listingId }: { listingId: string }) {
               {error}
             </p>
           )}
-          <div className="row" style={{ marginTop: '1rem' }}>
+          <div className="row">
             <button type="submit" disabled={state === 'sending'}>
               {state === 'sending' ? 'Sending…' : 'Send report'}
             </button>
-            <button type="button" className="secondary" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                // Back to the button that opened the form, so keyboard users keep their place.
+                flushSync(() => setOpen(false))
+                openerRef.current?.focus()
+              }}
+            >
               Cancel
             </button>
           </div>
         </form>
       )}
-    </section>
+    </div>
   )
 }

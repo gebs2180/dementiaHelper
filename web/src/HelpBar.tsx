@@ -2,39 +2,44 @@
  * Help is always one tap away (CLAUDE.md, non-negotiables): emergency, crisis and the main dementia helpline, on every
  * page, fixed to the bottom of the screen. Real numbers, checked 2026-11-30: 911; 988 Suicide & Crisis Lifeline;
  * Alzheimer's Association 24/7 Helpline.
+ *
+ * Each button shows a main line and a smaller one. Screen readers hear `hidden` first, so the name says whose line it
+ * is and still contains the words on screen.
  */
 export const HELP_LINES = [
-  { label: 'Emergency', short: 'Emergency', number: '911', tel: '911' },
-  { label: 'Crisis line', short: 'Crisis line', number: '988', tel: '988' },
+  { main: 'Call 911', sub: 'Emergency', hidden: '', tel: '911', emergency: true },
+  { main: 'Call 988', sub: 'Crisis line', hidden: '', tel: '988', emergency: false },
   {
-    label: "Alzheimer's Association 24/7 Helpline",
-    short: '24/7 Helpline',
-    number: '800-272-3900',
+    main: '24/7 line',
+    sub: '800-272-3900',
+    hidden: "Call the Alzheimer's Association ",
     tel: '+18002723900',
+    emergency: false,
   },
 ] as const
 
 export function HelpBar() {
   return (
     <nav className="helpbar" aria-label="Get help now">
-      <ul>
-        <li className="helpbar-title" aria-hidden="true">
-          Help now
-        </li>
-        {HELP_LINES.map((line) => (
-          <li key={line.tel}>
-            <a href={`tel:${line.tel}`}>
-              <span className="helpbar-label">
-                {line.label !== line.short && (
-                  <span className="visually-hidden">{line.label.slice(0, -line.short.length)}</span>
-                )}
-                {line.short}
-              </span>{' '}
-              <span className="helpbar-number">{line.number}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="wrap helpbar-inner">
+        <p className="helpbar-title" aria-hidden="true">
+          Need help now?
+        </p>
+        <ul>
+          {HELP_LINES.map((line) => (
+            <li key={line.tel}>
+              <a
+                href={`tel:${line.tel}`}
+                className={line.emergency ? 'emergency' : undefined}
+                aria-label={`${line.hidden}${line.main} ${line.sub}`}
+              >
+                <span>{line.main}</span>{' '}
+                <span className="helpbar-sub">{line.sub}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )
 }

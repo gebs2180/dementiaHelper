@@ -17,16 +17,16 @@ describe('App', () => {
     renderAt('/')
     const help = screen.getByRole('navigation', { name: 'Get help now' })
     expect(help).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Emergency\s+911/ })).toHaveAttribute('href', 'tel:911')
-    expect(screen.getByRole('link', { name: /Crisis line\s+988/ })).toHaveAttribute('href', 'tel:988')
-    expect(screen.getByRole('link', { name: /Helpline\s+800-272-3900/ })).toHaveAttribute('href', 'tel:+18002723900')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You don't have to figure this out alone.")
+    expect(screen.getByRole('link', { name: /Call 911\s+Emergency/ })).toHaveAttribute('href', 'tel:911')
+    expect(screen.getByRole('link', { name: /Call 988\s+Crisis line/ })).toHaveAttribute('href', 'tel:988')
+    expect(screen.getByRole('link', { name: /Alzheimer's Association 24\/7 line\s+800-272-3900/ })).toHaveAttribute('href', 'tel:+18002723900')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find dementia help near Columbus')
   })
 
   it('shows the help numbers on admin pages too, and asks the admin to sign in', async () => {
     renderAt('/admin')
     expect(await screen.findByRole('heading', { name: 'Admin sign-in' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Emergency\s+911/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Call 911\s+Emergency/ })).toBeInTheDocument()
   })
 
   it('says when a page does not exist', () => {
@@ -37,6 +37,7 @@ describe('App', () => {
   it('keeps the chosen text size on this device', async () => {
     const user = userEvent.setup()
     renderAt('/')
+    await user.click(screen.getByRole('button', { name: 'Text size' }))
     await user.click(screen.getByRole('button', { name: 'Largest text' }))
     expect(document.documentElement.style.fontSize).toBe('150%')
     expect(screen.getByRole('button', { name: 'Largest text' })).toHaveAttribute('aria-pressed', 'true')

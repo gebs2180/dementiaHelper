@@ -1,12 +1,10 @@
-import { Link } from 'react-router'
+import { BackLink } from '../ui'
 
 /** How listings are checked, what we keep (nothing about you), and what we don't do (medical advice). */
 export function AboutPage() {
   return (
     <>
-      <p className="breadcrumb">
-        <Link to="/">← All questions</Link>
-      </p>
+      <BackLink />
       <h1>About Trailmark Care</h1>
       <p className="lead">
         Trailmark Care helps families living with dementia find support groups, helplines, research studies and care
@@ -19,7 +17,11 @@ export function AboutPage() {
         straight from official lists, like government databases. A person on our team checks everything else before it
         appears here. If a listing hasn't been checked in a while, it says it may be out of date.
       </p>
-      <p>See something wrong? Use “Report a problem” on the listing and we will check it.</p>
+      <h2>Tell us what you think</h2>
+      <p>
+        Trailmark Care is new, and we are trying it out in the Columbus area first. If a listing is wrong, out of date or
+        missing something, use “Report a problem” at the bottom of that listing. You don't need to give your name.
+      </p>
 
       <h2>What we don't do</h2>
       <ul>
