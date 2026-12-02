@@ -45,6 +45,7 @@ and [docs/architecture.md](docs/architecture.md) before code.
   the full list on page 1 only, under "Good places to start" with the intro "These can help you find the right
   service." Only services whose job is pointing families to other help qualify (helplines, COAAA, the Alzheimer's
   Association chapter), never one provider over its competitors: providers, facilities and studies can't be picked.
+  Single support groups may be picked (Zach, 2026-12-02).
   Each has a short, plain reason families see (at most 120 characters). Highlighted listings also stay in the full list
   in their usual place, so the list and its counts are the same on every page. Families see a highlight only while its
   listing is live and fits their filters. Chosen in the admin screen (`/admin/highlights`); never set in seed data or
