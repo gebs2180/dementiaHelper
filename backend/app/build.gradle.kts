@@ -14,7 +14,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     // Error reports to Sentry (docs/hosting.md). Does nothing unless SENTRY_DSN is set.
-    implementation("io.sentry:sentry-spring-boot-4-starter:8.64.0")
+    implementation("io.sentry:sentry-spring-boot-4-starter:8.66.0")
     implementation("io.sentry:sentry-logback:8.64.0")
     // The API's OpenAPI description, which the web app's types are generated from (docs/local-dev.md). The
     // endpoint is off in the running app; OpenApiSpecTest writes web/openapi.json from it.
