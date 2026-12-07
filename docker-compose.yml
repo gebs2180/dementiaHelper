@@ -3,7 +3,7 @@
 services:
   postgres:
     # Postgres 18 with PostGIS: resources carry a location (V2__directory_domain.sql).
-    image: postgis/postgis:18-3.6
+    image: postgis/postgis:18-3.7
     environment:
       POSTGRES_DB: dementiahelper
       POSTGRES_USER: dementiahelper
