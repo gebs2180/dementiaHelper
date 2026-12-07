@@ -6,7 +6,7 @@ FROM golang:1.27.4-bookworm AS age
 ARG AGE_VERSION=v1.3.2
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath -ldflags "-s -w" filippo.io/age/cmd/age@${AGE_VERSION}
 
-FROM postgis/postgis:18-3.6
+FROM postgis/postgis:18-3.7
 # rclone from its release, not Debian's (the packaged one failed against R2). Bump the version and both checksums
 # together (downloads.rclone.org/<version>/SHA256SUMS).
 ARG RCLONE_VERSION=v1.76.0
