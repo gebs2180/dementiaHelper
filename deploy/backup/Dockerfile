@@ -2,7 +2,7 @@
 # Also has the server binaries, which restore-test.sh (run on Zach's machine with the key) uses to restore into a
 # throwaway cluster; the base image is PostGIS's, so the restore has the extension the schema needs.
 # age built from source on a current Go: go install checks the module against sum.golang.org.
-FROM golang:1.27.4-bookworm AS age
+FROM golang:1.27.5-bookworm AS age
 ARG AGE_VERSION=v1.3.2
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath -ldflags "-s -w" filippo.io/age/cmd/age@${AGE_VERSION}
 
